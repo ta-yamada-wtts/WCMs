@@ -1191,11 +1191,11 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       async setComment(g, e, cid, rec) { const r = this.gref(g, e + '/comments/' + cid); if (rec) { await r.set(rec); pushKick(); } else await r.remove(); },   // コメント（イベントが消えるとき、いっしょに消える）
       // サークル員の紹介：wiki/{グループ}/{members|pages|hist}。members は名前の一覧、pages は今の版、hist は過去の版（本人以外も直せる）
       wref(g, sub) { return this.db.ref('wiki/' + g + '/' + sub); },
-      watchWiki(g, kind, cb) { const r = this.wref(g, kind); const fn = r.on('value', s => cb(s.val() || {}), () => {}); return () => r.off('value', fn); },
+      watchWiki(g, kind, cb) { const r = this.wref(g, kind); const fn = r.on('value', s => cb(kind === 'pages' || kind.startsWith('proposals/') ? wkFixBodies(s.val() || {}) : (s.val() || {})), () => {}); return () => r.off('value', fn); },
       async setMember(g, k, rec) { await this.wref(g, 'members/' + k).set(rec); },
       async savePage(g, k, baseRev, rec) { const r = await this.wref(g, 'pages/' + k).transaction(cur => ((cur ? cur.rev : 0) === baseRev ? rec : undefined)); return r.committed; },   // 同時に直されたら、あとの人は断る
       async addHist(g, k, id, rec) { await this.wref(g, 'hist/' + k + '/' + id).set(rec); },
-      async getProposals(g, k) { return (await this.wref(g, 'proposals/' + k).orderByKey().limitToLast(30).get()).val() || {}; },
+      async getProposals(g, k) { return wkFixBodies((await this.wref(g, 'proposals/' + k).orderByKey().limitToLast(30).get()).val() || {}); },
       async putProposal(g, k, id, rec) { await this.wref(g, 'proposals/' + k + '/' + id).set(rec); pushKick(); },
       async patchProposal(g, k, id, f) { await this.wref(g, 'proposals/' + k + '/' + id).update(f); },
       async delProposal(g, k, id) { await this.wref(g, 'proposals/' + k + '/' + id).remove(); },
@@ -1203,7 +1203,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       async getPhotos(g, k) { return (await this.wref(g, 'photos/' + k).orderByKey().limitToLast(8).get()).val() || {}; },
       async setPhoto(g, k, id, rec) { const r = this.wref(g, 'photos/' + k + '/' + id); if (rec) await r.set(rec); else await r.remove(); },
       async setAvatar(g, k, rec) { const r = this.wref(g, 'avatars/' + k); if (rec) await r.set(rec); else await r.remove(); },
-      async getHist(g, k) { return (await this.wref(g, 'hist/' + k).orderByKey().limitToLast(30).get()).val() || {}; },
+      async getHist(g, k) { return wkFixBodies((await this.wref(g, 'hist/' + k).orderByKey().limitToLast(30).get()).val() || {}); },
       async setGen(id, key, g) { const r = this.ref(id, 'rosterGen/' + key); if (g) await r.set(g); else await r.remove(); },   // 自分で選んだ代
       async addShop(id, key, name) { await this.ref(id, 'shops/' + key).set(name); },
       async removeShop(id, key) { await this.ref(id, 'shops/' + key).remove(); await this.ref(id, 'shopMin/' + key).remove(); await this.ref(id, 'shopUrl/' + key).remove(); await this.ref(id, 'hpShops/' + key).remove(); },
@@ -1919,6 +1919,8 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     const wkSecJoin = secs => secs.filter(s => s.x).map(s => '## ' + s.t + '\n' + s.x).join('\n\n');
     const WK_TEMPLATE = '';
+    // 本文が空のページ・修正案・履歴は、Firebase には「本文の項目がない」形で入る（空の文字は保存されない）。読むときに、空の文字へそろえる
+    function wkFixBodies(m) { Object.values(m || {}).forEach(o => { if (o && typeof o === 'object' && o.body == null) o.body = ''; }); return m; }
     let wkPages = {}, wkMembers = {}, wkUnwatch = [], wkView = { mode: 'list' }, wkQuery = '', wkGen = '', wkRegistered = false;
     let wkPhotos = {}, wkAvatars = {}, wkAvUnwatch = null, wkAvOn = false, wkFileKey = null;
     let wkSent, wkHistC = {}, wkPrefs = {}, wkMyProps = {}, wkProps = {}, wkGot = { members: false, prefs: false, pages: false };   // 承認：本人の設定／自分宛ての修正案（つねに見張る）／ほかの人のページの修正案（開いたときに読む）   // 写真：ページごとに、開いたときに読む。顔写真（小さい丸）は、紹介のタブを開いたときに、まとめて読む
@@ -2564,7 +2566,6 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     async function wkSave(key) {
       const was = wkOnboarded(), { body, info } = wkReadForm(), cur = wkPages[key], who = wkWho(key);
-      if (!body && !Object.keys(info).length) { toast('基本情報か本文に、何か書いてください', true); return; }
       if (body.length > WK_MAX) { toast('本文が長すぎます（' + body.length + '文字。' + WK_MAX + '文字まで）', true); return; }
       if (cur && cur.body === body && JSON.stringify(wkInfoOf(cur)) === JSON.stringify(info)) { wkGo({ mode: 'page', key }); return; }
       if (!gatherId) { toast('準備中です。少し待ってからもう一度押してください', true); return; }
