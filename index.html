@@ -99,6 +99,8 @@
     .place .chip.go { border-style: dashed; }
     .namerow { display: flex; gap: 8px; }
     .namerow input { flex: 1; min-width: 0; }
+    .place .chip.tap { cursor: pointer; }
+    .place .chip.tap:active { filter: brightness(1.3); }
     .place .chip.mask { color: var(--text-muted); letter-spacing: .1em; }
     .lockmsg { font-size: 0.85rem; font-weight: 600; color: var(--amber); text-align: center; }
     /* 状況が変わったときの、軽い動き（変わったところだけ。動きを減らす設定の端末では止める） */
@@ -325,6 +327,8 @@
     .set-row.dim { opacity: .38; }
     .set-row.dim .sw:disabled { opacity: 1; }
     .set-row.child { padding-left: 32px; font-size: .92rem; }
+    .set-sub { padding: 10px 16px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; color: var(--text-muted); border-top: 1px solid var(--border); }
+    .set-row.parent + .set-sub { border-top: 0; }
     .set-foot { margin: 8px 16px 0; font-size: .78rem; line-height: 1.5; color: var(--text-muted); }
     .sw { flex: none; position: relative; width: 51px; min-width: 51px; height: 31px; min-height: 31px; padding: 0; border: 0; border-radius: 16px; background: rgba(120,120,128,.36); transition: background .25s; margin: 0; }
     .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.3); transition: transform .3s var(--spring, cubic-bezier(.3,1.4,.5,1)); }
@@ -552,6 +556,141 @@
     .gbtns button { width: auto; padding: 4px 10px; font-size: .78rem; font-weight: 600; color: #ff453a; background: transparent; }
     .gbtns button:active { background: rgba(255,69,58,.12); }
 
+    /* ===== サークル員の紹介（みんなで直せるページ） ===== */
+    #wkRoot { display: flex; flex-direction: column; gap: 10px; }
+    #wkRoot > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+    #wkRoot .wk-seg, #wkRoot .wk-tabs { margin: 0; }
+    .wk-info caption { display: none; }
+    .wk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .wk-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+    .wk-sub { color: var(--text-muted); font-size: .8rem; margin-top: 2px; }
+    .wk-list { display: flex; flex-direction: column; margin-top: 10px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+    .wk-list .wk-item + .wk-item { border-top: 1px solid var(--border); }
+    .wk-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 12px 14px; border: 0; border-radius: 0; background: none; color: var(--text); text-align: left; font: inherit; }
+    .wk-item:active { background: rgba(255,255,255,.06); }
+    .wk-ava { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--blue-soft); color: var(--blue); font-weight: 800; }
+    .wk-main { min-width: 0; flex: 1; }
+    .wk-name { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+    .wk-gen { margin-left: 6px; font-size: .72rem; font-weight: 600; color: var(--text-muted); }
+    .wk-pre { color: var(--text-muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .wk-pre.empty { color: var(--text-sub); opacity: .7; }
+    .wk-me { margin-top: 10px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+    .wk-body { margin-top: 6px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); line-height: 1.7; overflow-wrap: anywhere; }
+    .wk-body h3 { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; margin: 14px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .wk-body h3:first-child { margin-top: 0; }
+    .wk-body p { margin: 4px 0; }
+    .wk-body ul { margin: 4px 0 4px 1.2em; }
+    .wk-empty { color: var(--text-muted); }
+    .wk-meta { margin-top: 8px; color: var(--text-muted); font-size: .78rem; }
+    .wk-acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .wk-acts button { width: auto; flex: 1 1 0; min-width: 96px; }
+    .wk-back { width: auto; min-height: 0; padding: 4px 0; background: none; color: var(--blue); font-weight: 600; box-shadow: none; }
+    #wkText { width: 100%; min-height: 280px; margin-top: 6px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-2); color: var(--text); border: 0; font: inherit; line-height: 1.6; resize: vertical; }
+    .wk-warn { margin-top: 8px; color: var(--text-muted); font-size: .78rem; line-height: 1.5; }
+    .wk-count { text-align: right; color: var(--text-muted); font-size: .75rem; margin-top: 4px; }
+    .wk-hrow .wk-pre { white-space: normal; }
+    .wk-up { color: var(--green); } .wk-down { color: var(--red); }
+    .wk-chips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .wk-chips::-webkit-scrollbar { display: none; }
+    .wk-chips button { flex: none; width: auto; min-height: 34px; padding: 6px 12px; border-radius: 100px; background: var(--surface-2); color: var(--text-sub); font-size: .84rem; font-weight: 600; box-shadow: none; }
+    .wk-chips button.on { background: var(--blue-soft); color: var(--blue); box-shadow: inset 0 0 0 1px rgba(96,165,250,.4); }
+    .wk-chips small { margin-left: 5px; font-size: .68rem; opacity: .7; }
+    .wk-seg { margin: 0 0 12px; }
+    .wk-acc { margin-top: 8px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+    .wk-acc-h { width: 100%; min-height: 48px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; background: none; color: var(--text); font-size: .95rem; font-weight: 600; box-shadow: none; text-align: left; }
+    .wk-acc-h small { color: var(--text-muted); font-weight: 400; font-size: .76rem; }
+    .wk-acc-b { padding: 0 10px 10px; }
+    .wk-etop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .wk-etop-l { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .wk-ebox { flex: none; width: 76px; height: 76px; min-height: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--surface-2); color: var(--blue); box-shadow: inset 0 0 0 1px var(--border-mid); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .wk-ebox span { font-size: 1.6rem; line-height: 1; } .wk-ebox small { font-size: .7rem; font-weight: 600; }
+    .wk-ebox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wk-sx { width: 100%; min-height: 120px; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); color: var(--text); border: 0; font: inherit; line-height: 1.6; resize: vertical; }
+    .wk-onb { margin-top: 12px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .wk-onb-t { font-weight: 700; letter-spacing: -.01em; }
+    .wk-step { display: flex; gap: 12px; align-items: flex-start; }
+    .wk-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--text-sub); font-weight: 700; font-size: .85rem; }
+    .wk-n .ic { width: 16px; height: 16px; }
+    .wk-step.ok .wk-n { background: var(--green-soft); color: var(--green); }
+    .wk-choice { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .wk-choice button { width: 100%; min-height: 0; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); color: var(--text); text-align: left; flex-direction: column; align-items: flex-start; gap: 3px; box-shadow: inset 0 0 0 1px var(--border-mid); }
+    .wk-choice button small { color: var(--text-muted); font-size: .76rem; font-weight: 400; line-height: 1.4; }
+    .wk-note { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--blue-soft); color: var(--text-sub); font-size: .8rem; line-height: 1.5; }
+    .wk-prop { padding: 12px 14px; }
+    .wk-prop .wk-acts { margin-top: 8px; gap: 6px; }
+    .wk-ad { color: var(--green); }
+    .wk-dl { color: var(--red); text-decoration: line-through; }
+    .wk-li { margin: 4px 0; }
+    .wk-legend { display: flex; gap: 12px; margin-bottom: 6px; font-size: .74rem; font-weight: 600; }
+    .wk-body h3.wk-ad, .wk-body h3.wk-dl { border-bottom-color: currentColor; }
+    .wk-prop .wk-full { margin-top: 8px; padding: 10px 12px; font-size: .9rem; }
+    .wk-pillrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wk-pillrow .wk-tabs { margin: 0; gap: 4px; }
+    .wk-pillrow .wk-tabs.wk-pills button { padding: 3px 10px; }
+    .wk-all { flex: none; width: auto; min-height: 28px; padding: 3px 12px; border-radius: 100px; font-size: .8rem; font-weight: 600; }
+    .wk-prop .wk-acts button, .wk-acts.wk-mini button { flex: none; width: auto; min-width: 0; min-height: 32px; padding: 5px 14px; border-radius: 100px; font-size: .82rem; font-weight: 600; }
+    .wk-prop + .wk-prop { border-top: 1px solid var(--border); }
+    .wk-diff { margin-top: 6px; border-radius: 10px; background: var(--surface-2); overflow: hidden; font-size: .82rem; }
+    .wk-d { padding: 4px 10px; overflow-wrap: anywhere; line-height: 1.5; }
+    .wk-d.add { background: rgba(74,222,128,.12); color: var(--green); }
+    .wk-d.del { background: rgba(248,113,113,.12); color: var(--red); text-decoration: line-through; }
+    .wk-d.ch { color: var(--amber); }
+    .wk-sec { margin: 6px 2px 0; font-size: .72rem; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+    .wk-tabs { display: flex; gap: 2px; margin: 10px 0 4px; padding: 2px; border-radius: 10px; background: var(--surface-2); }
+    .wk-tabs button { flex: 1; width: auto; min-height: 30px; padding: 4px 2px; white-space: nowrap; border-radius: 8px; background: none; color: var(--text-sub); font-size: .85rem; font-weight: 600; box-shadow: none; }
+    .wk-tabs button.on { background: rgba(255,255,255,.12); color: var(--text); }
+    .wk-tabs.wk-pills { background: none; padding: 0; gap: 6px; }
+    .wk-tabs.wk-pills button { flex: none; min-height: 28px; padding: 3px 12px; border-radius: 100px; background: var(--surface-2); font-size: .8rem; }
+    .wk-tabs.wk-pills button.on { background: var(--blue-soft); color: var(--blue); }
+    .wk-info { width: 100%; margin-top: 10px; border-collapse: collapse; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); font-size: .86rem; }
+    .wk-info caption { caption-side: top; text-align: center; font-weight: 800; padding: 10px; background: var(--blue-soft); color: var(--blue); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .wk-info th, .wk-info td { padding: 8px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+    .wk-info th { width: 34%; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .wk-info td { overflow-wrap: anywhere; }
+    .wk-toc { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); font-size: .86rem; }
+    .wk-toc ol { margin: 4px 0 0 1.4em; } .wk-toc li { margin: 2px 0; }
+    .wk-toc a, .wk-link { color: var(--blue); cursor: pointer; text-decoration: none; }
+    .wk-red { color: var(--red); }
+    .wk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wk-grid label { display: flex; flex-direction: column; gap: 3px; font-size: .74rem; color: var(--text-muted); min-width: 0; }
+    .wk-grid input { min-height: 42px; }
+    .wk-post-h { display: flex; gap: 8px; align-items: baseline; font-size: .8rem; color: var(--text-muted); margin-bottom: 2px; }
+    .wk-post-h b { color: var(--text); }
+    img.wk-ava { object-fit: cover; background: var(--surface-2); }
+    .wk-hero { display: flex; align-items: center; gap: 14px; }
+    .wk-hero img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; background: var(--surface-2); }
+    .wk-gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .wk-gal button { padding: 0; min-height: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--surface-2); box-shadow: none; }
+    .wk-gal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wk-add { display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 1.6rem; }
+    #wkLb { flex-direction: column; gap: 10px; }
+    #wkUl { animation: wkUlIn .25s ease-out; transition: opacity .25s; cursor: pointer; }
+    #wkUl.out { opacity: 0; }
+    .wk-ul { text-align: center; }
+    .wk-ul svg { overflow: visible; }
+    .wk-ul-sh { stroke: var(--text-muted); transform-origin: 32px 22px; animation: wkUlOpen .9s .45s cubic-bezier(.3,1.4,.5,1) both; }
+    .wk-ul-bd { fill: var(--text-muted); animation: wkUlColor .3s 1s both; }
+    .wk-ul-lock { transform-origin: 24px 30px; animation: wkUlShake .4s .1s ease-in-out; }
+    .wk-ul-t { margin-top: 10px; font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; opacity: 0; animation: wkUlIn .35s 1.1s both; }
+    .wk-ul-s { margin-top: 4px; font-size: .88rem; color: var(--text-muted); opacity: 0; animation: wkUlIn .35s 1.25s both; }
+    @keyframes wkUlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes wkUlShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+    @keyframes wkUlOpen { 0% { transform: none; stroke: var(--text-muted); } 40% { transform: translateY(-6px); } 100% { transform: translateY(-6px) rotate(-32deg); stroke: var(--green); } }
+    @keyframes wkUlColor { to { fill: var(--green); } }
+    @media (prefers-reduced-motion: reduce) { #wkUl, .wk-ul-t, .wk-ul-s, .wk-ul-lock { animation: none; opacity: 1; } .wk-ul-sh { animation: none; transform: translateY(-6px) rotate(-32deg); stroke: var(--green); } .wk-ul-bd { animation: none; fill: var(--green); } }
+    #wkCf .wk-cf-card { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; border-radius: 22px; background: var(--surface-2); padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 10px; }
+    #wkCf .wk-cf-t { font-weight: 700; letter-spacing: -.01em; }
+    #wkCf .wk-cf-h { margin-top: 6px; font-size: .9rem; font-weight: 700; }
+    .wk-cfopt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); cursor: pointer; }
+    .wk-cfopt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--blue); }
+    .wk-cfopt input { flex: none; width: 18px; min-height: 0; margin-top: 3px; accent-color: var(--blue); }
+    .wk-cfopt .wk-cfb { min-width: 0; flex: 1; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .wk-cfopt .wk-cfn { font-weight: 700; margin-bottom: 2px; }
+    .wk-cfopt .wk-cfs { color: var(--text-muted); font-size: .76rem; margin-bottom: 4px; }
+    #wkLb .wk-lb-card { width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; border-radius: 22px; background: var(--surface-2); padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    #wkLb img { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: #000; display: block; }
+    #wkLb .wk-acts { margin-top: 10px; }
+
     /* タブを切り替えたとき：下から少し上がって現れる */
     .pane:not([hidden]) { animation: paneIn .45s var(--spring) both; }
     @keyframes paneIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -589,6 +728,7 @@
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20.5 9c0 6-8.5 11.5-8.5 11.5z"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-gobu" viewBox="0 0 24 24"><path d="M2.5 11L9 5l6.5 6M4.5 10v9h9v-9M15.5 17h6.5M19 14l3 3-3 3"/></symbol>
@@ -723,12 +863,16 @@
         <p class="set-head">通知を受け取る</p>
         <div class="set-group">
           <div class="set-row parent"><span>通知を受け取る</span><button class="sw" id="swRecv" role="switch" aria-checked="false" aria-label="通知を受け取る"></button></div>
-          <div class="set-row child"><span>新しいイベントが作られたとき</span><button class="sw" id="swEv" role="switch" aria-checked="false" aria-label="新しいイベントが作られたとき"></button></div>
+          <div class="set-sub">いま</div>
           <div class="set-row child"><span>部室に人が来たとき（1人目・計3人）</span><button class="sw" id="swBu" role="switch" aria-checked="false" aria-label="部室に人が来たとき"></button></div>
           <div class="set-row child"><span>ロタに人が着いたとき（1人目・計5人・計10人）</span><button class="sw" id="swRota" role="switch" aria-checked="false" aria-label="ロタに人が着いたとき"></button></div>
+          <div class="set-sub">イベント</div>
+          <div class="set-row child"><span>新しいイベントが作られたとき</span><button class="sw" id="swEv" role="switch" aria-checked="false" aria-label="新しいイベントが作られたとき"></button></div>
           <div class="set-row child"><span>自分のイベントに「行きたい」が来たとき</span><button class="sw" id="swHeart" role="switch" aria-checked="false" aria-label="自分のイベントに行きたいが来たとき"></button></div>
           <div class="set-row child"><span>自分のイベントが満員のとき</span><button class="sw" id="swFull" role="switch" aria-checked="false" aria-label="自分のイベントが満員のとき"></button></div>
           <div class="set-row child"><span>行くイベントにコメントが書き込まれたとき</span><button class="sw" id="swCm" role="switch" aria-checked="false" aria-label="行くイベントにコメントが書き込まれたとき"></button></div>
+          <div class="set-sub">紹介</div>
+          <div class="set-row child"><span>自分の紹介に、修正案が提案されたとき</span><button class="sw" id="swPr" role="switch" aria-checked="false" aria-label="自分の紹介に、修正案が提案されたとき"></button></div>
         </div>
         <p class="set-head">通知を送る</p>
         <div class="set-group">
@@ -736,6 +880,13 @@
           <div class="set-row child"><span>自分が新しいイベントを作ったとき</span><button class="sw" id="swMk" role="switch" aria-checked="false" aria-label="自分が新しいイベントを作ったとき"></button></div>
         </div>
         <p class="set-foot" id="pushMsg"></p>
+        </div>
+        <div id="wkSetSection">
+        <p class="set-head">自分の紹介ページ</p>
+        <div class="set-group">
+          <div class="set-row parent"><span>承認なしで、だれでも直せるようにする</span><button class="sw" id="swWkFree" role="switch" aria-checked="false" aria-label="承認なしで、だれでも直せるようにする"></button></div>
+        </div>
+
         </div>
         <div id="geoSection">
         <p class="set-head">位置情報</p>
@@ -745,6 +896,11 @@
         <p class="set-foot" id="geoMsg"></p>
         </div>
       </div>
+      </div>
+
+      <!-- サークル員の紹介（みんなで直せる。ウィキペディアのように、履歴から戻せる） -->
+      <div class="pane" id="pane5" hidden>
+        <div class="card" id="wkCard"><p class="card-title"><span class="t"><svg class="ic"><use href="#i-book"/></svg>紹介</span></p><div id="wkRoot"></div><input type="file" id="wkFile" accept="image/*" hidden></div>
       </div>
 
       <div class="pane" id="pane3" hidden>
@@ -797,6 +953,10 @@
       </div>
   </div>
 
+  <!-- 紹介の写真（大きく見る） -->
+  <div class="upmodal" id="wkLb" role="dialog" aria-modal="true" hidden></div>
+  <div class="upmodal" id="wkCf" role="dialog" aria-modal="true" hidden></div>
+
   <!-- 管理者の合言葉 -->
   <div class="upmodal" id="adminBox" role="dialog" aria-modal="true" aria-labelledby="adminTitle" hidden>
     <div class="upnote">
@@ -815,6 +975,7 @@
     <button data-tab="1"><svg class="ic"><use href="#i-fork"/></svg><span>一次会</span></button>
     <button data-tab="2"><svg class="ic"><use href="#i-users"/></svg><span>イベント<b class="badge" id="badge2" hidden></b></span></button>
     <button data-tab="3"><svg class="ic"><use href="#i-users"/></svg><span>みんなの状況<b class="badge" id="badge3" hidden></b></span></button>
+    <button data-tab="5"><svg class="ic"><use href="#i-book"/></svg><span>紹介<b class="badge" id="badge5" hidden></b></span></button>
     <button data-tab="4"><svg class="ic"><use href="#i-gear"/></svg><span>設定</span></button>
   </nav>
 
@@ -1028,6 +1189,21 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       async updatePush(g, k, fields) { await this.db.ref('push/' + g + '/' + k).update(fields); },
       async likeGathering(g, e, key, rec) { const r = this.gref(g, e + '/likes/' + key); if (rec) { await r.set(rec); pushKick(); } else await r.remove(); },   // 行きたい（ハート）
       async setComment(g, e, cid, rec) { const r = this.gref(g, e + '/comments/' + cid); if (rec) { await r.set(rec); pushKick(); } else await r.remove(); },   // コメント（イベントが消えるとき、いっしょに消える）
+      // サークル員の紹介：wiki/{グループ}/{members|pages|hist}。members は名前の一覧、pages は今の版、hist は過去の版（本人以外も直せる）
+      wref(g, sub) { return this.db.ref('wiki/' + g + '/' + sub); },
+      watchWiki(g, kind, cb) { const r = this.wref(g, kind); const fn = r.on('value', s => cb(s.val() || {}), () => {}); return () => r.off('value', fn); },
+      async setMember(g, k, rec) { await this.wref(g, 'members/' + k).set(rec); },
+      async savePage(g, k, baseRev, rec) { const r = await this.wref(g, 'pages/' + k).transaction(cur => ((cur ? cur.rev : 0) === baseRev ? rec : undefined)); return r.committed; },   // 同時に直されたら、あとの人は断る
+      async addHist(g, k, id, rec) { await this.wref(g, 'hist/' + k + '/' + id).set(rec); },
+      async getProposals(g, k) { return (await this.wref(g, 'proposals/' + k).orderByKey().limitToLast(30).get()).val() || {}; },
+      async putProposal(g, k, id, rec) { await this.wref(g, 'proposals/' + k + '/' + id).set(rec); pushKick(); },
+      async patchProposal(g, k, id, f) { await this.wref(g, 'proposals/' + k + '/' + id).update(f); },
+      async delProposal(g, k, id) { await this.wref(g, 'proposals/' + k + '/' + id).remove(); },
+      async setPref(g, k, rec) { await this.wref(g, 'prefs/' + k).set(rec); },
+      async getPhotos(g, k) { return (await this.wref(g, 'photos/' + k).orderByKey().limitToLast(8).get()).val() || {}; },
+      async setPhoto(g, k, id, rec) { const r = this.wref(g, 'photos/' + k + '/' + id); if (rec) await r.set(rec); else await r.remove(); },
+      async setAvatar(g, k, rec) { const r = this.wref(g, 'avatars/' + k); if (rec) await r.set(rec); else await r.remove(); },
+      async getHist(g, k) { return (await this.wref(g, 'hist/' + k).orderByKey().limitToLast(30).get()).val() || {}; },
       async setGen(id, key, g) { const r = this.ref(id, 'rosterGen/' + key); if (g) await r.set(g); else await r.remove(); },   // 自分で選んだ代
       async addShop(id, key, name) { await this.ref(id, 'shops/' + key).set(name); },
       async removeShop(id, key) { await this.ref(id, 'shops/' + key).remove(); await this.ref(id, 'shopMin/' + key).remove(); await this.ref(id, 'shopUrl/' + key).remove(); await this.ref(id, 'hpShops/' + key).remove(); },
@@ -1088,6 +1264,30 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         cb(this.greadAll()[g] || null);
         return () => { this.glisteners = this.glisteners.filter(y => y !== x); };
       },
+      // 紹介（お試しモード：この端末のなかだけ）
+      WK: STORE_PREFIX + 'demo_wiki',
+      wkRead() { try { return JSON.parse(localStorage.getItem(this.WK)) || {}; } catch (e) { return {}; } },
+      wkWrite(all) { localStorage.setItem(this.WK, JSON.stringify(all)); this.wkNotify(); },
+      wkPick(all, kind) { const i = kind.indexOf('/'); return (i < 0 ? all[kind] : (all[kind.slice(0, i)] || {})[kind.slice(i + 1)]) || {}; },
+      wkNotify() { const all = this.wkRead(); (this.wkL || []).forEach(x => x.cb(this.wkPick(all, x.kind))); },
+      watchWiki(g, kind, cb) {
+        this.wkL = this.wkL || [];
+        if (!this.wkBound) { this.wkBound = true; window.addEventListener('storage', e => { if (e.key === this.WK) this.wkNotify(); }); }
+        const x = { kind, cb }; this.wkL.push(x); cb(this.wkPick(this.wkRead(), kind));
+        return () => { this.wkL = this.wkL.filter(y => y !== x); };
+      },
+      async setMember(g, k, rec) { const all = this.wkRead(); all.members = all.members || {}; all.members[k] = rec; this.wkWrite(all); },
+      async savePage(g, k, baseRev, rec) { const all = this.wkRead(); all.pages = all.pages || {}; const cur = all.pages[k]; if ((cur ? cur.rev : 0) !== baseRev) return false; all.pages[k] = rec; this.wkWrite(all); return true; },
+      async addHist(g, k, id, rec) { const all = this.wkRead(); all.hist = all.hist || {}; all.hist[k] = all.hist[k] || {}; all.hist[k][id] = rec; this.wkWrite(all); },
+      async getHist(g, k) { const h = (this.wkRead().hist || {})[k] || {}; return Object.fromEntries(Object.keys(h).sort().slice(-30).map(i => [i, h[i]])); },
+      async getProposals(g, k) { return (this.wkRead().proposals || {})[k] || {}; },
+      async putProposal(g, k, id, rec) { const all = this.wkRead(); all.proposals = all.proposals || {}; all.proposals[k] = all.proposals[k] || {}; all.proposals[k][id] = rec; this.wkWrite(all); },
+      async patchProposal(g, k, id, f) { const all = this.wkRead(); const o = ((all.proposals || {})[k] || {})[id]; if (!o) return; Object.assign(o, f); this.wkWrite(all); },
+      async delProposal(g, k, id) { const all = this.wkRead(); if (((all.proposals || {})[k] || {})[id]) { delete all.proposals[k][id]; this.wkWrite(all); } },
+      async setPref(g, k, rec) { const all = this.wkRead(); all.prefs = all.prefs || {}; all.prefs[k] = rec; this.wkWrite(all); },
+      async getPhotos(g, k) { return (this.wkRead().photos || {})[k] || {}; },
+      async setPhoto(g, k, id, rec) { const all = this.wkRead(); all.photos = all.photos || {}; all.photos[k] = all.photos[k] || {}; if (rec) all.photos[k][id] = rec; else delete all.photos[k][id]; this.wkWrite(all); },
+      async setAvatar(g, k, rec) { const all = this.wkRead(); all.avatars = all.avatars || {}; if (rec) all.avatars[k] = rec; else delete all.avatars[k]; this.wkWrite(all); },
       async setPush() {},
       async updatePush() {},
       async setGathering(g, e, rec) { const all = this.greadAll(); all[g] = all[g] || {}; all[g][e] = rec; this.gwriteAll(all); },
@@ -1167,11 +1367,12 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     // 下のタブ：いま(0) / 一次会(1) / 二次会(2) / みんなの状況(3)
     function setTab(n) {
       closeSheet();
-      if (n !== 0 && n !== 2 && !(n === 4 && SHOW_SETTINGS) && !SHOW_SHOPS) n = 0;
-      if (n === 4) { renderPush(); renderGeo(); }
+      if (n !== 0 && n !== 2 && n !== 5 && !(n === 4 && SHOW_SETTINGS) && !SHOW_SHOPS) n = 0;
+      if (n === 4) { renderPush(); renderGeo(); try { renderWkPref(); } catch (e) {} }
       try { sessionStorage.setItem(STORE_PREFIX + 'tab', String(n)); } catch (e) {}   // 読み込み直しても、同じタブに戻れるように
       show(n === 0 ? 'bushitsu' : 'room');
-      [1, 2, 3, 4].forEach(i => { $('pane' + i).hidden = i !== n; });
+      [1, 2, 3, 4, 5].forEach(i => { $('pane' + i).hidden = i !== n; });
+      if (n === 5) { try { wkRender(true); } catch (e) {} }
       document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', +b.dataset.tab === n));
       $(n === 0 ? 'bushitsu' : 'room').scrollTop = 0;
     }
@@ -1528,6 +1729,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (mine) { myStatus = mine.st; myShop = mine.shop || ''; }
       else { myStatus = 'none'; myShop = ''; }
       render();   // 二次会の画面と、「いま」の画面（最後に renderBushitsu）
+      try { wkRender(); } catch (e) {}
       geoCheck();
     }
 
@@ -1683,15 +1885,750 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     async function startGatherings() {
       if (unwatchG) { unwatchG(); unwatchG = null; }
+      stopWiki();
       gatherId = null; gatherData = null;
       try {
         const g = await groupId();
         if (!g || !roomId) return;
         gatherId = g;
         unwatchG = backend.watchGatherings(g, onGatherUpdate);
+        startWiki(g);
       } catch (e) {}
       renderPush(); refreshPush();
     }
+
+    // ---------- サークル員の紹介（ウィキペディアの人物記事を参考にした、みんなで直すページ） ----------
+    //  ひとりに1ページ（キーは名前のキー）。ページの主役は、その人。書くのは、だれでもいい（本人でなくてよい）。
+    //  ページの構成（本物のウィキを参考に）：基本情報（右上の枠）／目次／本文（概要・人物・活動・エピソード・関連項目）／
+    //  「履歴」（だれがいつ直したか。前の版に戻せる）／[[名前]] で、ほかの人のページへのリンク。
+    //  直すたびに「版」が増える。同時に直したときは、あとの人が断られる（上書きで消えない）。個人情報は書かない決まり。
+    //  この塊は、ほかの機能と切り離してある（wk で始まる名前・#pane5・#wkRoot・wiki/…・紹介の CSS だけ）
+    const WK_MAX = 2000, WK_INFO_MAX = 40;
+    const WK_INFO = [['nick', '呼び名', ''], ['from', '出身', '例：東京都'], ['dept', '学部・学科', ''], ['exp', '卓球経験年数', '例：3年'], ['likes', '好きなもの・こと', ''], ['skill', '得意なこと', '']];
+    // 本文の見出しは、決まったものだけ。消せない（タップすると、下に入力欄が出る）。保存するときは「## 見出し」＋本文に組み立てる
+    const WK_SECS = ['概要', '人物・性格', 'サークルでの活動', 'エピソード', '関連項目'];
+    function wkSecSplit(body) {
+      const out = WK_SECS.map(t => ({ t, ls: [] }));
+      let cur = out[0];   // 見出しの前の文は、概要へ
+      String(body || '').replace(/\r/g, '').split('\n').forEach(l => {
+        const m = /^## (.*)$/.exec(l.trim());
+        if (m) { const t = m[1].trim(); cur = out.find(s => s.t === t); if (!cur) { cur = { t, ls: [] }; out.push(cur); } }
+        else cur.ls.push(l);
+      });
+      return out.map(s => ({ t: s.t, x: s.ls.join('\n').trim() }));
+    }
+    const wkSecJoin = secs => secs.filter(s => s.x).map(s => '## ' + s.t + '\n' + s.x).join('\n\n');
+    const WK_TEMPLATE = '';
+    let wkPages = {}, wkMembers = {}, wkUnwatch = [], wkView = { mode: 'list' }, wkQuery = '', wkGen = '', wkRegistered = false;
+    let wkPhotos = {}, wkAvatars = {}, wkAvUnwatch = null, wkAvOn = false, wkFileKey = null;
+    let wkSent, wkHistC = {}, wkPrefs = {}, wkMyProps = {}, wkProps = {}, wkGot = { members: false, prefs: false, pages: false };   // 承認：本人の設定／自分宛ての修正案（つねに見張る）／ほかの人のページの修正案（開いたときに読む）   // 写真：ページごとに、開いたときに読む。顔写真（小さい丸）は、紹介のタブを開いたときに、まとめて読む
+    function startWiki(g) {
+      stopWiki();
+      wkUnwatch = [
+        backend.watchWiki(g, 'pages', d => { wkPages = d || {}; wkGot.pages = true; wkRender(); }),
+        backend.watchWiki(g, 'members', d => { wkMembers = d || {}; wkGot.members = true; wkRegisterSelf(g); wkRender(); }),
+        backend.watchWiki(g, 'prefs', d => { wkPrefs = d || {}; wkGot.prefs = true; renderWkPref(); wkRender(); }),
+        backend.watchWiki(g, 'proposals/' + myKey(), d => { wkMyProps = d || {}; wkBadge(); wkRender(); })
+      ];
+    }
+    function stopWiki() { wkSent = undefined; wkHistC = {}; wkUnwatch.forEach(f => { try { f(); } catch (e) {} }); wkUnwatch = []; if (wkAvUnwatch) { try { wkAvUnwatch(); } catch (e) {} wkAvUnwatch = null; } wkAvOn = false; wkPages = {}; wkMembers = {}; wkPhotos = {}; wkAvatars = {}; wkPrefs = {}; wkMyProps = {}; wkProps = {}; wkGot = { members: false, prefs: false, pages: false }; wkBadge(); wkRegistered = false; wkView = { mode: 'list' }; }
+    // 自分を、サークル員の一覧に載せる（名前と代だけ。変わったときだけ書く）
+    function wkRegisterSelf(g) {
+      if (wkRegistered || !myName) return;
+      wkRegistered = true;
+      const gen = load('gen', ''), cur = wkMembers[myKey()];
+      if (cur && cur.name === myName && (cur.gen || '') === gen) return;
+      const rec = { name: myName, t: Date.now() };
+      if (/^\d{1,3}$/.test(gen)) rec.gen = gen;
+      backend.setMember(g, myKey(), rec).catch(() => {});
+    }
+    function wkList() {
+      const m = new Map(), gens = (roomData && roomData.rosterGen) || {};
+      const add = (k, n, g) => { if (k && n && !m.has(k)) m.set(k, { key: k, name: n, gen: g || gens[k] || '' }); };
+      Object.entries(wkMembers).forEach(([k, v]) => v && add(k, v.name, v.gen));
+      Object.entries(wkPages).forEach(([k, v]) => v && add(k, v.name));
+      Object.entries((roomData && roomData.roster) || {}).forEach(([k, n]) => add(k, n));
+      if (myName) add(myKey(), myName, load('gen', ''));
+      return [...m.values()];
+    }
+    const wkWho = key => wkList().find(x => x.key === key) || { key, name: (wkPages[key] && wkPages[key].name) || key, gen: '' };
+    const wkNorm = x => String(x).replace(/\s+/g, '');
+    // 名簿にある人のフルネームは、書くだけで、その人のページへのリンクになる（空白があってもなくても）。自分のページの中の自分の名前は、リンクにしない
+    function wkNameIndex(people, selfKey) {
+      const map = new Map(), alts = [];
+      people.forEach(x => {
+        const nn = wkNorm(x.name);
+        if (x.key === selfKey || nn.length < 2 || map.has(nn)) return;
+        map.set(nn, x);
+        [x.name.trim(), nn].forEach(v => { if (!alts.includes(v)) alts.push(v); });
+      });
+      if (!alts.length) return null;
+      alts.sort((a, b) => b.length - a.length);
+      return { map, re: new RegExp('(' + alts.map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')') };
+    }
+    function wkInline(raw, people, idx) {   // [[名前]] と、名簿にある人のフルネームをリンクにする。ほかは、そのまま文字として出す（HTMLは受け付けない）
+      const plain = t => !idx ? esc(t) : t.split(idx.re).map((x, i) => { const hit = i % 2 && idx.map.get(wkNorm(x)); return hit ? `<a class="wk-link" data-wk="open" data-k="${esc(hit.key)}">${esc(x)}</a>` : esc(x); }).join('');
+      return raw.split(/(\[\[[^\]\n]{1,30}\]\])/).map(part => {
+        const m = part.match(/^\[\[([^\]\n]{1,30})\]\]$/);
+        if (!m) return plain(part);
+        const nm = m[1].trim(), hit = people.find(x => wkNorm(x.name) === wkNorm(nm));
+        return hit ? `<a class="wk-link" data-wk="open" data-k="${esc(hit.key)}">${esc(nm)}</a>` : `<span class="wk-red" title="サークル員の名前にありません">${esc(nm)}</span>`;
+      }).join('');
+    }
+    // 本文：「## 見出し」「- 箇条書き」「空行で段落」。中身のない見出しは出さない。見出しが3つ以上なら、目次をつける
+    function wkFormat(body, withToc, selfKey) {
+      const people = wkList(), idx = wkNameIndex(people, selfKey), secs = [{ h: null, lines: [] }];
+      String(body).split('\n').forEach(line => {
+        const t = line.trimEnd();
+        if (/^## /.test(t)) secs.push({ h: t.slice(3).trim(), lines: [] });
+        else if (t) secs[secs.length - 1].lines.push(t);
+      });
+      const shown = secs.filter(s => s.lines.length);
+      let n = 0;
+      const html = shown.map(s => {
+        const out = [];
+        let ul = false;
+        s.lines.forEach(t => {
+          if (/^[-・] /.test(t)) { if (!ul) { out.push('<ul>'); ul = true; } out.push('<li>' + wkInline(t.slice(2), people, idx) + '</li>'); }
+          else { if (ul) { out.push('</ul>'); ul = false; } out.push('<p>' + wkInline(t, people, idx) + '</p>'); }
+        });
+        if (ul) out.push('</ul>');
+        return (s.h ? `<h3 id="wkh${n++}">${esc(s.h)}</h3>` : '') + out.join('');
+      }).join('');
+      const heads = shown.filter(s => s.h).map(s => s.h);
+      const toc = withToc && heads.length >= 3 ? `<div class="wk-toc"><b>目次</b><ol>${heads.map((h, i) => `<li><a data-wk="goto" data-i="${i}">${esc(h)}</a></li>`).join('')}</ol></div>` : '';
+      return { html, toc };
+    }
+    const wkDate = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+    const wkPreview = body => String(body || '').split('\n').map(x => x.trim()).filter(x => x && !/^## /.test(x)).map(x => x.replace(/^[-・] /, '').replace(/\[\[([^\]]*)\]\]/g, '$1')).join(' ／ ');
+    const wkInfoOf = pg => (pg && pg.info && typeof pg.info === 'object') ? pg.info : {};
+    function wkInfoHtml(info, who) {   // 右上の「基本情報」の枠
+      const rows = WK_INFO.filter(([k]) => info[k]).map(([k, label]) => `<tr><th>${label}</th><td>${esc(info[k])}</td></tr>`).join('');
+      return rows ? `<table class="wk-info"><caption>${esc(who.name)}${who.gen ? `（${esc(who.gen)}代）` : ''}</caption>${rows}</table>` : '';
+    }
+    function wkTabs(key, on) {
+      const t = (a, label) => `<button class="${a === on ? 'on' : ''}" data-wk="${a}" data-k="${esc(key)}">${label}</button>`;
+      const n = wkTabCount(key);
+      return `<div class="wk-tabs">${t('open', 'ページ')}${t('prop', '修正案' + (n ? '（' + n + '）' : ''))}${t('hist', '履歴')}</div>`;
+    }
+    function wkGo(view) { wkView = view; wkRender(true); const r = $('room'); if (r) r.scrollTop = 0; }
+    function wkRender(force) {
+      const root = $('wkRoot');
+      if (!root || $('pane5').hidden) return;
+      if (!wkAvOn && gatherId) { wkAvOn = true; wkAvUnwatch = backend.watchWiki(gatherId, 'avatars', d => { wkAvatars = d || {}; wkRender(); }); }   // 先に印を付ける（お試しモードは、すぐ呼び返されるため）
+      if (wkView.mode === 'edit' && !force) return;   // 書いている途中は、他の人の更新で、画面を作り直さない
+      const me0 = myKey(), others = wkView.mode === 'list' || (wkView.key && wkView.key !== me0);
+      if (others) {   // ほかの人の紹介は、準備（自分の紹介を少し書く・修正案の扱いを選ぶ）が終わるまで、見せない
+        if (!wkReady()) { root.innerHTML = '<div class="wk-sub">読み込んでいます…</div>'; return; }
+        if (!wkOnboarded()) { root.innerHTML = wkLockedHtml(); return; }
+      }
+      const v = wkView;
+      if (v.mode === 'list') root.innerHTML = wkListHtml();
+      else if (v.mode === 'page') root.innerHTML = wkPageHtml(v.key);
+      else if (v.mode === 'edit') root.innerHTML = wkEditHtml(v.key);
+      else if (v.mode === 'hist') root.innerHTML = wkHistHtml(v);
+      else if (v.mode === 'ver') root.innerHTML = wkVerHtml(v);
+      else if (v.mode === 'prop') root.innerHTML = wkPropHtml(v.key);
+      if (v.mode === 'edit') {
+        const ts = [...root.querySelectorAll('.wk-sx')], upd = () => { const n = wkReadForm().body.length; $('wkCount').textContent = '本文 ' + n + ' / ' + WK_MAX; $('wkCount').style.color = n > WK_MAX ? 'var(--red)' : ''; };
+        ts.forEach(t => { t.oninput = () => { const m = $('wkAm_' + t.dataset.i); if (m) m.textContent = t.value.trim() ? '入力済み' : '未入力'; upd(); }; });
+        if (ts.length) upd();
+      }
+    }
+    function wkListHtml() {
+      const q = wkQuery.trim().toLowerCase(), me = myKey(), all = wkList();
+      const genOf = x => /^\d{1,3}$/.test(String(x.gen)) ? String(Number(x.gen)) : '?';   // 代がない人は「?」
+      const counts = {};
+      all.forEach(x => { const g = genOf(x); counts[g] = (counts[g] || 0) + 1; });
+      const gens = Object.keys(counts).filter(g => g !== '?').sort((a, b) => b - a);
+      if (wkGen && !counts[wkGen]) wkGen = '';   // その代の人が、いなくなったとき
+      const chip = (g, label, n) => `<button class="${wkGen === g ? 'on' : ''}" data-wk="gen" data-g="${esc(g)}">${label}<small>${n}</small></button>`;
+      const chips = gens.length ? `<div class="wk-chips">${chip('', '全員', all.length)}${gens.map(g => chip(g, g + '代', counts[g])).join('')}${counts['?'] ? chip('?', '代不明', counts['?']) : ''}</div>` : '';
+      let items = all.slice();
+      if (wkGen) items = items.filter(x => genOf(x) === wkGen);
+      if (q) items = items.filter(x => x.name.toLowerCase().includes(q) || JSON.stringify(wkInfoOf(wkPages[x.key])).toLowerCase().includes(q) || String((wkPages[x.key] || {}).body || '').toLowerCase().includes(q));
+      items.sort((a, b) => (Number(b.gen) || 0) - (Number(a.gen) || 0) || ja(a.name, b.name));
+      const row = (x, sub) => {
+        const pg = wkPages[x.key], nick = wkInfoOf(pg).nick, pre = sub != null ? sub : (pg ? wkPreview(pg.body) : '');
+        return `<button class="wk-item" data-wk="open" data-k="${esc(x.key)}">${wkAvatars[x.key] && wkAvatars[x.key].img ? `<img class="wk-ava" alt="" src="${esc(wkAvatars[x.key].img)}">` : `<span class="wk-ava">${esc(x.name.slice(0, 1))}</span>`}<span class="wk-main"><span class="wk-name">${esc(x.name)}</span>${nick ? `<span class="wk-gen">（${esc(nick)}）</span>` : ''}${x.gen ? `<span class="wk-gen">${esc(x.gen)}代</span>` : ''}${x.key === me ? '<span class="wk-gen">自分</span>' : ''}<div class="wk-pre${pre ? '' : ' empty'}">${pre ? esc(pre) : 'まだ書かれていません。書いてみませんか？'}</div></span></button>`;
+      };
+      const recent = (q || wkGen) ? [] : Object.entries(wkPages).filter(([, p]) => p && p.t).sort((a, b) => b[1].t - a[1].t).slice(0, 3).map(([k, p]) => ({ x: wkWho(k), p }));
+      return `${wkSegHtml('all')}
+        <input id="wkSearch" type="search" placeholder="名前や、書かれている言葉で探す" autocomplete="off" value="${esc(wkQuery)}">
+        ${chips}
+        ${recent.length ? `<div class="wk-sec">最近の更新</div><div class="wk-list">${recent.map(r => row(r.x, r.p.byName + 'さんが直しました（' + wkDate(r.p.t) + '）')).join('')}</div>` : ''}
+        <div class="wk-sec">${q ? '見つかった人' : wkGen ? (wkGen === '?' ? '代が分からない人' : wkGen + '代') : 'みんな'}（${items.length}人）</div>
+        <div class="wk-list">${items.length ? items.map(x => row(x)).join('') : '<div class="wk-item wk-empty">見つかりません</div>'}</div>`;
+    }
+    function wkPageHtml(key) {
+      const pg = wkPages[key], who = wkWho(key), f = pg ? wkFormat(pg.body, true, key) : null;
+      if (key !== myKey() && wkProps[key] === undefined) wkLoadProps(key);
+      return `${wkBack(key)}
+        <div class="wk-hero">${wkAvatars[key] && wkAvatars[key].img ? `<img alt="" src="${esc(wkAvatars[key].img)}">` : ''}<div class="wk-title">${esc(who.name)}${who.gen ? `<span class="wk-gen">${esc(who.gen)}代</span>` : ''}</div></div>
+        ${wkTabs(key, 'open')}
+        ${wkBannerHtml(key)}
+        ${key === myKey() && wkReady() && !wkOnboarded() ? wkOnboardHtml() : ''}
+        ${pg ? `${wkInfoHtml(wkInfoOf(pg), who)}${f.toc}<div class="wk-body">${f.html || '<span class="wk-empty">本文がまだありません。</span>'}</div><div class="wk-meta">最終更新：${esc(pg.byName || '')}さん（${wkDate(pg.t)}）・第${pg.rev}版${pg.ap ? `（${esc(pg.ap)}さんが承認）` : ''}</div>`
+             : `<div class="wk-body wk-empty">まだ紹介がありません。${esc(who.name)}さんのページを、最初に書いてみませんか？</div>`}
+        <div class="wk-acts"><button data-wk="edit" data-k="${esc(key)}">${wkModeOf(key) === 'approve' ? '修正案を送る' : (pg ? '書き足す・直す' : 'ページを作る')}</button></div>
+        ${wkGalleryHtml(key)}`;
+    }
+    function wkEditHtml(key) {
+      const pg = wkPages[key], who = wkWho(key), v = wkView;
+      const approve = wkModeOf(key) === 'approve', mine = approve ? wkMyOpenProp(key) : null;
+      const text = v.draft != null ? v.draft : (mine ? mine[1].body : (pg ? pg.body : WK_TEMPLATE)), info = v.draftInfo || (mine ? wkInfoOf(mine[1]) : wkInfoOf(pg));
+      return `<div class="wk-etop"><div class="wk-etop-l"><button class="wk-back" data-wk="cancel" data-k="${esc(key)}">← やめる</button>
+          <div class="wk-title">${esc(who.name)}さんのページ</div></div>${wkEditBoxHtml(key)}</div>
+        ${key === myKey() ? `<div class="wk-sec">基本情報</div>
+        <div class="wk-grid">${WK_INFO.map(([k, label, ph]) => `<label><span>${label}</span><input id="wkI_${k}" maxlength="${WK_INFO_MAX}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(info[k] || '')}"></label>`).join('')}</div>` : ''}
+        <div class="wk-sec">本文</div>
+        ${wkSecSplit(text).map((s, i) => `<div class="wk-acc"><button type="button" class="wk-acc-h" data-wk="acc" data-i="${i}" aria-expanded="false"><span>${esc(s.t)}</span><small id="wkAm_${i}">${s.x ? '入力済み' : '未入力'}</small></button><div class="wk-acc-b" id="wkAb_${i}" hidden><textarea class="wk-sx" data-i="${i}" data-t="${esc(s.t)}" maxlength="${WK_MAX}" placeholder="${esc(s.t)}について、書いてみましょう">${esc(s.x)}</textarea></div></div>`).join('')}
+        <div class="wk-count" id="wkCount"></div>
+        <p class="wk-warn">個人情報（電話番号・住所・SNSのIDなど）や、本人が嫌がることは書かないでください。</p>
+        ${approve ? `<input id="wkNote" maxlength="60" autocomplete="off" placeholder="変更の説明（なくてもよい。60文字まで）" value="${esc(mine ? mine[1].note || '' : '')}" style="margin-top:10px">` : ''}
+        <div class="wk-acts"><button data-wk="save" data-k="${esc(key)}">${approve ? '修正案を送る' : 'この内容で更新'}</button></div>`;
+    }
+    function wkHistHtml(v) {
+      const rows = v.rows, who = wkWho(v.key);
+      const body = !rows ? '<div class="wk-item wk-empty">読み込んでいます…</div>'
+        : rows.length ? rows.map(r => `<button class="wk-item wk-hrow" data-wk="ver" data-k="${esc(v.key)}" data-i="${esc(r.id)}"><span class="wk-main"><span class="wk-name">第${r.rev}版</span><span class="wk-gen">${wkDate(r.t)}</span><div class="wk-pre">${esc(r.byName || '')}さん${r.rv ? `（第${r.rv}版に戻した）` : ''}　<span class="${r.d >= 0 ? 'wk-up' : 'wk-down'}">${r.d >= 0 ? '+' : ''}${r.d}字</span></div></span></button>`).join('')
+        : '<div class="wk-item wk-empty">履歴がありません</div>';
+      return `${wkBack(v.key)}<div class="wk-title">${esc(who.name)}</div>${wkTabs(v.key, 'hist')}<div class="wk-list">${body}</div>`;
+    }
+    function wkVerHtml(v) {
+      const r = v.row, cur = wkPages[v.key], who = wkWho(v.key), isCur = cur && cur.rev === r.rev, f = wkFormat(r.body, false, v.key);
+      return `<div class="wk-head"><button class="wk-back" data-wk="hist" data-k="${esc(v.key)}">← 履歴へ</button></div>
+        <div class="wk-title">第${r.rev}版</div><div class="wk-sub">${esc(who.name)}・${esc(r.byName || '')}さん・${wkDate(r.t)}</div>
+        ${(() => { const pv = Object.values(v.all || {}).find(x => x.rev === r.rev - 1); return pv ? `<div class="wk-sec">この版での変更（第${pv.rev}版から）</div><div class="wk-diff">${wkDiffBlock(pv, r, true)}</div>` : (r.rev === 1 ? '<div class="wk-sec">最初の版です</div>' : ''); })()}
+        <div class="wk-sec">この版の内容</div>
+        ${wkInfoHtml(wkInfoOf(r), who)}<div class="wk-body">${f.html || '<span class="wk-empty">本文がありません。</span>'}</div>
+        <div class="wk-acts">${isCur ? '<button disabled>いまの版です</button>' : `<button data-wk="revert" data-k="${esc(v.key)}" data-i="${esc(r.id)}">この版に戻す</button>`}</div>`;
+    }
+    // ---- 入口：自分の紹介と、みんなの紹介を分ける。みんなの紹介は、準備（①自分の紹介を少し書く ②修正案の扱いを選ぶ）が終わるまで、見られない・直せない
+    const wkReady = () => wkGot.members && wkGot.prefs && wkGot.pages;
+    const wkHasContent = pg => !!pg && WK_INFO.every(([k]) => String(wkInfoOf(pg)[k] || '').trim());   // 基本情報を、すべて埋めている
+    const wkStep = () => { const pf = wkPrefs[myKey()]; return { filled: wkHasContent(wkPages[myKey()]), chose: !!pf && typeof pf.free === 'boolean', free: !!(pf && pf.free) }; };
+    const wkOnboarded = () => { const st = wkStep(); return st.filled && st.chose; };
+    function wkSegHtml(on) {
+      const lock = wkReady() && !wkOnboarded();
+      return `<div class="wk-tabs wk-seg"><button class="${on === 'me' ? 'on' : ''}" data-wk="sec" data-s="me">自分の紹介</button><button class="${on === 'all' ? 'on' : ''}" data-wk="sec" data-s="all">みんなの紹介${lock ? '（ロック中）' : ''}</button></div>`;
+    }
+    const wkBack = key => key === myKey() ? wkSegHtml('me') : '<div class="wk-head"><button class="wk-back" data-wk="list">← 一覧</button></div>';
+    function wkOnboardHtml() {
+      const st = wkStep(), me = myKey();
+      const mark = ok => ok ? ic('check') : '';
+      return `<div class="wk-onb"><div class="wk-onb-t">プロフィールを書いて、ロックを解除しよう！</div>
+        <div class="wk-step${st.filled ? ' ok' : ''}"><span class="wk-n">${st.filled ? mark(true) : '1'}</span><div><b>自分の基本情報を、すべて書く</b>${st.filled ? '' : `<div class="wk-acts"><button data-wk="edit" data-k="${esc(me)}">自分の紹介を書く</button></div>`}</div></div>
+        <div class="wk-step${st.chose ? ' ok' : ''}"><span class="wk-n">${st.chose ? mark(true) : '2'}</span><div><b>ほかの人の「修正案」の扱いを選ぶ</b>
+          ${st.chose ? `<div class="wk-sub">${st.free ? '自動で反映する' : '承認してから反映する'}</div>`
+            : `<div class="wk-choice">
+              <button data-wk="choose" data-f="0"><b>承認してから反映する</b><small>修正案があなたに届き、あなたが承認したときだけ、ページに反映されます。</small></button>
+              <button data-wk="choose" data-f="1"><b>自動で反映する</b><small>承認なしで、だれでもすぐに直せます。あとから、履歴で戻せます。</small></button></div>`}</div></div>
+</div>`;
+    }
+    function wkLockedHtml() {
+      return `${wkSegHtml('all')}${wkOnboardHtml()}`;
+    }
+    function wkUnlockAnim() {   // 南京錠が開くアニメーション（タップで閉じる。動きを減らす設定のときは、開いた錠をそのまま見せる）
+      const old = $('wkUl'); if (old) old.remove();
+      const box = document.createElement('div');
+      box.className = 'upmodal'; box.id = 'wkUl'; box.setAttribute('role', 'status');
+      box.innerHTML = `<div class="wk-ul"><svg viewBox="0 0 48 48" width="112" height="112" aria-hidden="true"><g class="wk-ul-lock"><path class="wk-ul-sh" d="M16 22v-7a8 8 0 0 1 16 0v7" fill="none" stroke-width="4.5" stroke-linecap="round"/><rect class="wk-ul-bd" x="9" y="21" width="30" height="21" rx="6"/><circle cx="24" cy="30" r="2.6" fill="#fff"/><rect x="22.8" y="30.5" width="2.4" height="6" rx="1.2" fill="#fff"/></g></svg><div class="wk-ul-t">ロック解除！</div><div class="wk-ul-s">「みんなの紹介」を見られます</div></div>`;
+      document.body.appendChild(box);
+      const close = () => { box.classList.add('out'); setTimeout(() => box.remove(), 250); };
+      box.onclick = close; setTimeout(() => { if (box.isConnected) close(); }, 2600);
+    }
+    function wkAnnounce(was) {   // 準備が終わった瞬間に、知らせる
+      if (was) return;
+      setTimeout(() => { if (wkOnboarded()) { wkUnlockAnim(); wkRender(true); } }, 700);
+    }
+    async function wkChoose(free) {
+      if (!gatherId) { toast('準備中です。少し待ってからもう一度押してください', true); return; }
+      const was = wkOnboarded();
+      try {
+        await backend.setPref(gatherId, myKey(), { free, t: Date.now() });
+        wkPrefs[myKey()] = { free, t: Date.now() };
+        renderWkPref(); wkRender(true); wkAnnounce(was);
+      } catch (e) { toast('選べませんでした：' + (e.message || e), true); }
+    }
+
+    // ---- 承認：本人のページは、初期値では「承認制」。ほかの人の変更は「修正案」になり、本人が承認すると、ページに反映される。
+    //  本人が設定で「承認なしで直せる」にしたとき、まだアプリを使っていない人のページ、自分のページは、そのまま直せる。
+    //  （本人かどうかは、名前で見分けているだけ。同じ名前で入れば、その人として扱われる。仲間うちの約束ごとで、厳密な本人確認ではない）
+    function wkModeOf(key) {
+      if (key === myKey()) return 'direct';
+      if (!wkGot.members || !wkGot.prefs) return 'wait';
+      if (wkPrefs[key] && wkPrefs[key].free === true) return 'direct';
+      return wkMembers[key] ? 'approve' : 'direct';   // まだアプリを使っていない人のページは、承認する人がいないので、だれでも直せる
+    }
+    const wkPropsOf = key => key === myKey() ? wkMyProps : (wkProps[key] || {});
+    const wkTabCount = key => key === myKey() ? wkOpenCount(key) : Object.values(wkProps[key] || {}).filter(p => p && p.st === 'open' && p.by === myKey()).length;
+    const wkOpenCount = key => Object.values(wkPropsOf(key)).filter(p => p && p.st === 'open').length;
+    const wkMyOpenProp = key => Object.entries(wkPropsOf(key)).find(([, p]) => p && p.st === 'open' && p.by === myKey());
+    function wkBadge() {
+      const el = $('badge5'), n = wkOpenCount(myKey());
+      if (el) { el.hidden = !n; el.textContent = n; }
+    }
+    function renderWkPref() {
+      const el = $('swWkFree');
+      if (el) { const on = !!(wkPrefs[myKey()] && wkPrefs[myKey()].free); el.classList.toggle('on', on); el.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    }
+    function wkBannerHtml(key) {
+      const n = wkOpenCount(key);
+      return key === myKey() && n ? `<div class="wk-note"><b>承認待ちの修正案が${n}件あります。</b>「修正案」を見てください。</div>` : '';
+    }
+    async function wkLoadProps(key, force) {
+      if (key === myKey() || !gatherId) return;
+      if (!force && wkProps[key] !== undefined) return;
+      if (wkProps[key] === undefined) wkProps[key] = null;   // 読み込み中
+      try { wkProps[key] = await backend.getProposals(gatherId, key); }
+      catch (e) { wkProps[key] = {}; toast('修正案を読み込めませんでした：' + (e.message || e), true); }
+      if ((wkView.mode === 'page' || wkView.mode === 'prop') && wkView.key === key) wkRender(true);
+    }
+    const wkLines = text => String(text || '').split('\n').map(x => x.trimEnd()).filter(x => x.trim());
+    function wkDiffLines(a, b, all) {   // 行ごとの違い（足された行・消された行だけを返す）
+      const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      const out = [];
+      let i = 0, j = 0;
+      while (i < n && j < m) { if (a[i] === b[j]) { if (all) out.push({ t: ' ', s: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) out.push({ t: '-', s: a[i++] }); else out.push({ t: '+', s: b[j++] }); }
+      while (i < n) out.push({ t: '-', s: a[i++] });
+      while (j < m) out.push({ t: '+', s: b[j++] });
+      return out;
+    }
+    // 全文：修正案を反映したあとの本文を、そのまま読める形で出す。足された行は緑、消された行は赤と横線
+    function wkFullDiff(oldBody, newBody, selfKey) {
+      const ops = wkDiffLines(wkLines(oldBody), wkLines(newBody), true), people = wkList(), idx = wkNameIndex(people, selfKey);
+      const rows = ops.map(o => {
+        const t = o.s, c = o.t === '+' ? ' wk-ad' : o.t === '-' ? ' wk-dl' : '';
+        if (/^## /.test(t.trim())) return `<h3 class="${c.trim()}">${esc(t.trim().slice(3))}</h3>`;
+        if (/^[-・] /.test(t)) return `<div class="wk-li${c}">・${wkInline(t.slice(2), people, idx)}</div>`;
+        return `<p class="${c.trim()}">${wkInline(t, people, idx)}</p>`;
+      }).join('');
+      return `<div class="wk-legend"><span class="wk-ad">緑：追加</span><span class="wk-dl">赤・横線：削除</span></div>` + (rows || '<span class="wk-empty">本文がありません。</span>');
+    }
+    function wkDiffBlock(a, b, withInfo) {   // a から b への、足された行（緑）・消された行（赤）
+      const d = wkDiffLines(wkLines(a ? a.body : ''), wkLines(b.body)), ai = wkInfoOf(a), bi = wkInfoOf(b);
+      const ir = withInfo ? WK_INFO.filter(([k]) => (ai[k] || '') !== (bi[k] || '')).map(([k, l]) => `<div class="wk-d ch">${l}：${esc(ai[k] || '（なし）')} → ${esc(bi[k] || '（なし）')}</div>`) : [];
+      const show = x => /^## /.test(x.trim()) ? '【' + esc(x.trim().slice(3)) + '】' : esc(x);
+      const rows = d.slice(0, 60).map(x => `<div class="wk-d ${x.t === '+' ? 'add' : 'del'}">${x.t === '+' ? '＋' : '－'} ${show(x.s)}</div>`);
+      return ir.join('') + rows.join('') + (d.length > 60 ? '<div class="wk-d">…ほかにも変更があります</div>' : '') || '<div class="wk-d">変更はありません</div>';
+    }
+    // 修正案が出されたときの版（あれば）との違いを見せる。承認すると、その修正案が変えた項目だけが、いまのページに反映される
+    function wkBaseSync(key, p) {
+      const cur = wkPages[key];
+      if (cur && cur.rev === p.base) return cur.body;
+      if (p.base === 0) return '';
+      const c = wkHistC[key];
+      return c && c[p.base] !== undefined ? c[p.base] : null;
+    }
+    async function wkLoadHistC(key) {
+      if (!gatherId) return;
+      try {
+        const h = await backend.getHist(gatherId, key), m = {};
+        Object.values(h).forEach(r => { m[r.rev] = r.body || ''; });
+        wkHistC[key] = m;
+        if (wkView.mode === 'prop' && wkView.key === key) wkRender(true);
+      } catch (e) {}
+    }
+    function wkMergeBody(cur, base, prop) {   // 項目ごとに、修正案で変わった項目だけを、いまの内容に重ねる
+      if (base == null) return prop;
+      const c = wkSecSplit(cur), b = wkSecSplit(base), p = wkSecSplit(prop), get = (arr, t) => (arr.find(x => x.t === t) || { x: '' }).x;
+      const titles = c.map(x => x.t); p.forEach(x => { if (!titles.includes(x.t)) titles.push(x.t); });
+      return wkSecJoin(titles.map(t => ({ t, x: get(p, t) !== get(b, t) ? get(p, t) : get(c, t) })));
+    }
+    function wkMergeSections(cur, base, prop, skip, override) {   // 修正案で変わった項目だけを重ねる。skip の項目は重ねず、override の項目は指定の内容にする
+      const c = wkSecSplit(cur), b = wkSecSplit(base), p = wkSecSplit(prop), get = (arr, t) => (arr.find(x => x.t === t) || { x: '' }).x;
+      const titles = c.map(x => x.t); p.forEach(x => { if (!titles.includes(x.t)) titles.push(x.t); });
+      return wkSecJoin(titles.map(t => ({ t, x: override && t in override ? override[t] : skip && skip.has(t) ? get(c, t) : get(p, t) !== get(b, t) ? get(p, t) : get(c, t) })));
+    }
+    function wkLineMerge(baseText, texts) {   // 同じ項目を変えた複数の案を、行ごとに重ねる。同じ行を別々に書き換えた案があるときは、きれいには重ならない（clean = false）
+      const base = wkLines(baseText), n = base.length, ins = texts.map(() => ({})), rem = texts.map(() => new Set());
+      texts.forEach((tx, k) => {
+        let bi = 0;
+        wkDiffLines(base, wkLines(tx), true).forEach(o => {
+          if (o.t === ' ') bi++;
+          else if (o.t === '-') { rem[k].add(bi); bi++; }
+          else (ins[k][bi] = ins[k][bi] || []).push(o.s);
+        });
+      });
+      const out = []; let clean = true;
+      for (let i = 0; i <= n; i++) {
+        const seen = new Set();
+        ins.forEach(m => (m[i] || []).forEach(l => { if (!seen.has(l)) { seen.add(l); out.push(l); } }));
+        if (i < n) {
+          const rs = rem.map((r, k) => r.has(i) ? k : -1).filter(k => k >= 0);
+          if (!rs.length) out.push(base[i]);
+          else if (rs.length > 1 && new Set(rs.map(k => JSON.stringify(ins[k][i + 1] || []))).size > 1) clean = false;
+        }
+      }
+      return { text: out.join('\n'), clean };
+    }
+    async function wkLoadSent(force) {   // 自分が、ほかの人に送った修正案（全員ぶんを読む）
+      if (!gatherId || (!force && wkSent !== undefined)) return;
+      if (wkSent === undefined) wkSent = null;
+      const me = myKey(), keys = [...new Set([...Object.keys(wkMembers), ...Object.keys(wkPages)])].filter(k => k !== me);
+      try {
+        const lists = await Promise.all(keys.map(k => backend.getProposals(gatherId, k).then(d => Object.entries(d || {}).filter(([, p]) => p && p.by === me).map(([id, p]) => ({ key: k, id, ...p })))));
+        wkSent = lists.flat().sort((a, b) => b.t - a.t);
+      } catch (e) { wkSent = []; toast('修正案を読み込めませんでした：' + (e.message || e), true); }
+      if (wkView.mode === 'prop' && wkView.key === me) wkRender(true);
+    }
+    function wkPropHtml(key) {
+      const who = wkWho(key), me = myKey(), cur = wkPages[key], mineKey = key === me;
+      const dl = p => wkDiffBlock(wkBaseSync(key, p) != null ? { body: wkBaseSync(key, p) } : cur, p, false);
+      const list = ob => Object.entries(wkPropsOf(key)).filter(([, p]) => p && (mineKey || p.by === me)).map(([id, p]) => ({ id, ...p })).sort((a, b) => ob ? a.t - b.t : b.t - a.t);
+      const open = list(true).filter(p => p.st === 'open'), done = list(false).filter(p => p.st !== 'open').slice(0, 5);
+      const card = p => {
+        const outdated = (cur ? cur.rev : 0) !== p.base;
+        return `<div class="wk-prop"><div class="wk-post-h"><b>${esc(p.byName || '')}</b><span>${wkDate(p.t)}</span>${outdated && mineKey ? '<span class="wk-red">そのあと、ページが変わっています</span>' : ''}</div>${p.note ? `<div>${esc(p.note)}</div>` : ''}<div class="wk-diff">${dl(p)}</div><div class="wk-body wk-full" hidden>${wkFullDiff(wkBaseSync(key, p) != null ? wkBaseSync(key, p) : (cur ? cur.body : ''), p.body, key)}</div>
+          <div class="wk-acts"><button class="sub" data-wk="full">全文を見る</button>${mineKey ? `<button data-wk="approve" data-k="${esc(key)}" data-i="${esc(p.id)}">承認する</button><button class="sub" data-wk="reject" data-k="${esc(key)}" data-i="${esc(p.id)}">却下する</button>` : `<button class="sub" data-wk="withdraw" data-k="${esc(key)}" data-i="${esc(p.id)}">取り下げる</button>`}</div></div>`;
+      };
+      const res = p => `<div class="wk-item wk-hrow"><span class="wk-main"><span class="wk-name">${mineKey ? esc(p.byName || '') + 'さんの修正案' : '自分の修正案'}</span><span class="wk-gen">${p.st === 'merged' ? '承認されました' : '却下されました'}（${wkDate((p.res && p.res.t) || p.t)}）</span>${p.res && p.res.msg ? `<div class="wk-pre">${esc(p.res.msg)}</div>` : ''}</span></div>`;
+      if (mineKey) {
+        const sub = wkView.psub === 'out' ? 'out' : 'in', outN = (wkSent || []).filter(p => p.st === 'open').length;
+        const seg = `<div class="wk-pillrow"><div class="wk-tabs wk-pills"><button class="${sub === 'in' ? 'on' : ''}" data-wk="psub" data-s="in">届いた修正案${open.length ? '（' + open.length + '）' : ''}</button><button class="${sub === 'out' ? 'on' : ''}" data-wk="psub" data-s="out">送った修正案${outN ? '（' + outN + '）' : ''}</button></div>${sub === 'in' && open.length > 1 ? '<button class="wk-all" data-wk="approveall" data-k="' + esc(key) + '">すべて承認</button>' : ''}</div>`;
+        let body;
+        if (sub === 'in') {
+          body = `<div class="wk-list">${open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">届いている修正案はありません</div>'}</div>
+            ${done.length ? `<div class="wk-sec">最近の結果</div><div class="wk-list">${done.map(res).join('')}</div>` : ''}`;
+        } else {
+          const sent = wkSent;
+          const sc = p => { const tw = wkWho(p.key), st = p.st === 'open' ? '承認待ち' : p.st === 'merged' ? '承認されました' : '却下されました';
+            return `<div class="wk-prop"><div class="wk-post-h"><b>${esc(tw.name)}さんのページ</b><span>${wkDate(p.t)}</span><span>${st}</span></div>${p.note ? `<div>${esc(p.note)}</div>` : ''}${p.res && p.res.msg ? `<div class="wk-pre">${esc(p.res.msg)}</div>` : ''}${p.st === 'open' ? `<div class="wk-diff">${wkDiffBlock(wkPages[p.key], p, false)}</div>` : ''}<div class="wk-body wk-full" hidden>${wkFullDiff((wkPages[p.key] || {}).body || '', p.body, p.key)}</div>
+              <div class="wk-acts"><button class="sub" data-wk="full">全文を見る</button><button class="sub" data-wk="open" data-k="${esc(p.key)}">ページを見る</button>${p.st === 'open' ? `<button class="sub" data-wk="withdraw" data-k="${esc(p.key)}" data-i="${esc(p.id)}">取り下げる</button>` : ''}</div></div>`; };
+          body = `<div class="wk-list">${sent === null || sent === undefined ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : sent.length ? sent.slice(0, 30).map(sc).join('') : '<div class="wk-item wk-empty">送った修正案はありません</div>'}</div>`;
+        }
+        return `${wkBack(key)}<div class="wk-title">${esc(who.name)}</div>${wkTabs(key, 'prop')}${seg}${body}`;
+      }
+      const loading = wkProps[key] === null;
+      return `${wkBack(key)}<div class="wk-title">${esc(who.name)}</div>${wkTabs(key, 'prop')}
+        <div class="wk-sec">自分が送った修正案</div><div class="wk-list">${loading ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">送った修正案はありません</div>'}</div>
+        ${done.length ? `<div class="wk-sec">最近の結果</div><div class="wk-list">${done.map(res).join('')}</div>` : ''}`;
+    }
+    async function wkSubmitProposal(key, body, info, note) {
+      const cur = wkPages[key], mine = wkMyOpenProp(key), id = mine ? mine[0] : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const rec = { body, base: cur ? cur.rev : 0, by: myKey(), byName: myName, t: Date.now(), st: 'open' };
+      if (Object.keys(info).length) rec.info = info;
+      const nt = String(note || '').trim().slice(0, 60);
+      if (nt) rec.note = nt;
+      try {
+        await backend.putProposal(gatherId, key, id, rec);
+        toast('修正案を送りました。本人が承認すると、反映されます', false, 5000);
+        await wkLoadProps(key, true);
+        wkGo({ mode: 'prop', key });
+      } catch (e) { toast('送れませんでした：' + (e.message || e), true); }
+    }
+    async function wkApplyOne(key, id, opt) {   // 1件を承認して反映する。結果：ok / skip / clash / long
+      const p = wkMyProps[id];
+      if (key !== myKey() || !p || p.st !== 'open') return 'skip';
+      let base = wkBaseSync(key, p);
+      if (base == null) { await wkLoadHistC(key); base = wkBaseSync(key, p); }
+      const cur = wkPages[key], rev0 = cur ? cur.rev : 0, curBody = cur ? cur.body : '';
+      const body = opt ? wkMergeSections(curBody, base != null ? base : curBody, p.body, opt.skip, opt.override) : wkMergeBody(curBody, base, p.body);
+      if (body.length > WK_MAX) return 'long';
+      if (!(await wkWrite(key, wkWho(key).name, body, wkInfoOf(cur), null, { by: p.by, byName: p.byName, ap: myName }))) return 'clash';
+      const res = { byName: myName, t: Date.now() };
+      if (opt && opt.msg) res.msg = opt.msg;
+      await backend.patchProposal(gatherId, key, id, { st: 'merged', res });
+      for (let i = 0; i < 20 && ((wkPages[key] || {}).rev || 0) <= rev0; i++) await new Promise(r => setTimeout(r, 100));
+      return 'ok';
+    }
+    const wkApplyMsg = { clash: '同時に直されました。もう一度押してください', long: '反映すると本文が長すぎになります（' + WK_MAX + '文字まで）' };
+    async function wkApprove(key, id) {
+      const p = wkMyProps[id];
+      if (key !== myKey() || !p || p.st !== 'open') return;
+      const cur = wkPages[key], outdated = (cur ? cur.rev : 0) !== p.base;
+      if (!confirm(outdated ? 'この修正案を送ったあとに、ページが変わっています。この修正案で変えた項目だけが、いまのページに反映されます（あとから、履歴で戻せます）。承認しますか？' : '承認して、ページに反映しますか？（あとから、履歴で戻せます）')) return;
+      try {
+        const r = await wkApplyOne(key, id);
+        toast(r === 'ok' ? '承認して、反映しました' : wkApplyMsg[r] || '反映できませんでした', r !== 'ok');
+      } catch (e) { toast('反映できませんでした：' + (e.message || e), true); }
+    }
+    async function wkPlanApprove(key, ids) {   // まとめて承認するときの下調べ：同じ項目を、別々の内容に変えた案を見つける
+      const cur = wkPages[key], items = [], get = (arr, t) => (arr.find(x => x.t === t) || { x: '' }).x;
+      for (const id of ids) {
+        const p = wkMyProps[id];
+        let base = wkBaseSync(key, p);
+        if (base == null) { await wkLoadHistC(key); base = wkBaseSync(key, p); }
+        if (base == null) base = cur ? cur.body : '';
+        const bs = wkSecSplit(base), touched = {};
+        wkSecSplit(p.body).forEach(x => { if (x.x !== get(bs, x.t)) touched[x.t] = x.x; });
+        items.push({ id, p, base, touched });
+      }
+      const conflicts = [], titles = [...new Set(items.flatMap(it => Object.keys(it.touched)))];
+      titles.forEach(t => {
+        const its = items.filter(it => t in it.touched);
+        if (its.length < 2 || new Set(its.map(it => it.touched[t])).size < 2) return;
+        const baseText = get(wkSecSplit(its[0].base), t);
+        conflicts.push({ t, its, baseText, merged: wkLineMerge(baseText, its.map(it => it.touched[t])) });
+      });
+      return { items, conflicts };
+    }
+    const wkSecDiffHtml = (a, b) => wkDiffLines(wkLines(a), wkLines(b), true).map(o => {
+      const c = o.t === '+' ? ' wk-ad' : o.t === '-' ? ' wk-dl' : '';
+      return `<div class="wk-li${c}">${/^[-・] /.test(o.s) ? '・' + esc(o.s.slice(2)) : esc(o.s)}</div>`;
+    }).join('') || '<div class="wk-li wk-empty">（空）</div>';
+    function wkConflictDialog(plan) {   // 返り値：{ 項目名: { text, winners } }。やめたときは null
+      return new Promise(resolve => {
+        const box = $('wkCf'), n = plan.items.length;
+        const sec = (cf, ci) => {
+          const last = cf.its.length - 1, opts = cf.its.map((it, k) => `<label class="wk-cfopt"><input type="radio" name="wkcf${ci}" value="${k}"${!cf.merged.clean && k === last ? ' checked' : ''}><div class="wk-cfb"><div class="wk-cfn">${esc(it.p.byName || '')}さんの案</div><div class="wk-cfs">${wkDate(it.p.t)}</div>${wkSecDiffHtml(cf.baseText, it.touched[cf.t])}</div></label>`).join('');
+          const both = `<label class="wk-cfopt"><input type="radio" name="wkcf${ci}" value="m"${cf.merged.clean ? ' checked' : ''}><div class="wk-cfb"><div class="wk-cfn">${cf.its.length > 2 ? 'すべて取り込む' : 'どちらも取り込む'}</div><div class="wk-cfs">${cf.merged.clean ? '矛盾なく、重ねられます' : '同じ行を別々に書き換えた案があります。その行は、どちらも残ります'}</div>${wkSecDiffHtml(cf.baseText, cf.merged.text)}</div></label>`;
+          return `<div class="wk-cf-h">【${esc(cf.t)}】</div>${opts}${both}`;
+        };
+        box.innerHTML = `<div class="wk-cf-card"><div class="wk-cf-t">${n}件の修正案に、同じ項目を変えたものがあります</div><div class="wk-sub">項目ごとに、どれを反映するか選んでください。ほかの項目は、そのまま反映されます。</div>${plan.conflicts.map(sec).join('')}<div class="wk-acts"><button data-cf="ok">この内容で承認</button><button class="sub" data-cf="no">やめる</button></div></div>`;
+        box.hidden = false;
+        const done = v => { box.hidden = true; box.innerHTML = ''; box.onclick = null; resolve(v); };
+        box.onclick = e => {
+          const b = e.target.closest('[data-cf]');
+          if (!b) { if (e.target === box) done(null); return; }
+          if (b.dataset.cf === 'no') return done(null);
+          const pick = {};
+          plan.conflicts.forEach((cf, ci) => {
+            const v = (box.querySelector(`input[name="wkcf${ci}"]:checked`) || {}).value;
+            pick[cf.t] = v === 'm' ? { text: cf.merged.text, winners: new Set(cf.its.map(it => it.id)) } : { text: cf.its[+v].touched[cf.t], winners: new Set([cf.its[+v].id]) };
+          });
+          done(pick);
+        };
+      });
+    }
+    async function wkApproveAll(key) {
+      const ids = Object.entries(wkMyProps).filter(([, p]) => p && p.st === 'open').sort((a, b) => a[1].t - b[1].t).map(([id]) => id);
+      if (key !== myKey() || !ids.length) return;
+      let plan, pick = {};
+      try { plan = await wkPlanApprove(key, ids); } catch (e) { toast('調べられませんでした：' + (e.message || e), true); return; }
+      if (plan.conflicts.length) { pick = await wkConflictDialog(plan); if (!pick) return; }
+      else if (!confirm(ids.length + '件の修正案を、古い順に、すべて承認します（あとから、履歴で戻せます）。承認しますか？')) return;
+      let ok = 0, stop = '';
+      try {
+        for (const it of plan.items) {
+          const skip = new Set(), override = {};
+          let lost = false;
+          plan.conflicts.forEach(cf => {
+            if (!(cf.t in it.touched)) return;
+            if (cf.its[cf.its.length - 1] === it) override[cf.t] = pick[cf.t].text; else skip.add(cf.t);
+            if (!pick[cf.t].winners.has(it.id)) lost = true;
+          });
+          const r = await wkApplyOne(key, it.id, { skip, override, msg: lost ? '同じ項目は、ほかの案を選んだため、反映されませんでした' : '' });
+          if (r === 'ok') ok++; else if (r !== 'skip') { stop = wkApplyMsg[r]; break; }
+        }
+      } catch (e) { stop = e.message || String(e); }
+      toast(stop ? ok + '件を承認しました。そのあと止まりました：' + stop : ok + '件を承認して、反映しました', !!stop, 5000);
+    }
+    async function wkReject(key, id) {
+      const p = wkMyProps[id];
+      if (key !== myKey() || !p || p.st !== 'open') return;
+      const msg = prompt('断る理由（なくてもよい。60文字まで）', '');
+      if (msg === null) return;
+      try {
+        const res = { byName: myName, t: Date.now() };
+        if (msg.trim()) res.msg = msg.trim().slice(0, 60);
+        await backend.patchProposal(gatherId, key, id, { st: 'rejected', res });
+        toast('却下しました');
+      } catch (e) { toast('却下できませんでした：' + (e.message || e), true); }
+    }
+    async function wkWithdraw(key, id) {
+      if (!confirm('この修正案を取り下げますか？')) return;
+      try { await backend.delProposal(gatherId, key, id); toast('取り下げました'); if (key !== myKey()) { await wkLoadProps(key, true); if (wkSent) wkSent = wkSent.filter(x => !(x.key === key && x.id === id)); if (wkView.mode === 'prop') wkRender(true); } }
+      catch (e) { toast('取り下げられませんでした：' + (e.message || e), true); }
+    }
+
+    // ---- 写真：端末で小さくして（位置情報などの撮影データは消える）、Firebase の中に文字として預ける
+    const WK_PHOTO_MAX = 8, WK_DATA_MAX = 140000, WK_TH_MAX = 24000, WK_AV_MAX = 11000;
+    function wkGalleryHtml(key) {
+      const ph = wkPhotos[key];
+      if (ph === undefined) { wkLoadPhotos(key); }
+      const list = ph ? Object.entries(ph).sort((a, b) => a[0] < b[0] ? -1 : 1) : [];
+      const tiles = list.map(([id, r]) => `<button data-wk="photo" data-k="${esc(key)}" data-i="${esc(id)}"><img alt="${esc(r.cap || '')}" src="${esc(r.th)}"></button>`).join('');
+      const add = list.length < WK_PHOTO_MAX ? `<button class="wk-add" data-wk="addphoto" data-k="${esc(key)}" aria-label="写真を追加">＋</button>` : '';
+      return `<div class="wk-sec">写真${ph ? `（${list.length}/${WK_PHOTO_MAX}）` : ''}</div>${ph === undefined || ph === null ? '<div class="wk-sub">読み込んでいます…</div>' : ''}<div class="wk-gal">${tiles}${ph ? add : ''}</div>`;
+    }
+    function wkEditBoxHtml(key) {   // 編集画面の右上：写真を入れる箱（顔写真があれば、それを出す）
+      const ph = wkPhotos[key], first = ph ? Object.values(ph)[0] : null, img = (wkAvatars[key] && wkAvatars[key].img) || (first && first.th);
+      return `<button type="button" class="wk-ebox" id="wkEBox" data-wk="addphoto" data-k="${esc(key)}" aria-label="写真を追加">${img ? `<img alt="" src="${esc(img)}">` : '<span>＋</span><small>写真</small>'}</button>`;
+    }
+    async function wkLoadPhotos(key) {
+      if (wkPhotos[key] !== undefined && wkPhotos[key] !== null) return;
+      wkPhotos[key] = null;   // 読み込み中
+      try {
+        wkPhotos[key] = await backend.getPhotos(gatherId, key);
+      } catch (e) { delete wkPhotos[key]; toast('写真を読み込めませんでした：' + (e.message || e), true); return; }
+      if (wkView.mode === 'page' && wkView.key === key) wkRender(true);
+    }
+    async function wkLoadImg(src) {   // File か、データのURL。向きは、撮影時のとおりに直す
+      if (typeof src !== 'string') { try { return await createImageBitmap(src, { imageOrientation: 'from-image' }); } catch (e) {} }
+      return await new Promise((res, rej) => {
+        const u = typeof src === 'string' ? src : URL.createObjectURL(src), im = new Image();
+        im.onload = () => { if (typeof src !== 'string') URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => rej(new Error('画像を開けませんでした'));
+        im.src = u;
+      });
+    }
+    function wkShrink(img, max, q, square) {
+      const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, c = document.createElement('canvas');
+      if (square) { const m = Math.min(w, h); c.width = c.height = max; c.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, max, max); }
+      else { const k = Math.min(1, max / Math.max(w, h)); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); }
+      return c.toDataURL('image/jpeg', q);
+    }
+    function wkFit(img, steps, limit, square) {   // 大きさの上限に収まるまで、少しずつ小さく・粗くする
+      let out = '';
+      for (const [max, q] of steps) { out = wkShrink(img, max, q, square); if (out.length <= limit) return out; }
+      return out.length <= limit ? out : '';
+    }
+    async function wkAddPhoto(key, file) {
+      if (!file || !/^image\//.test(file.type || '')) { toast('画像を選んでください', true); return; }
+      if (!gatherId) { toast('準備中です。少し待ってからもう一度押してください', true); return; }
+      await wkLoadPhotos(key);
+      if (Object.keys(wkPhotos[key] || {}).length >= WK_PHOTO_MAX) { toast('写真は、1ページ' + WK_PHOTO_MAX + '枚までです。古い写真を消してから足してください', true); return; }
+      toast('写真を小さくしています…');
+      try {
+        const img = await wkLoadImg(file);
+        const data = wkFit(img, [[800, .8], [800, .65], [640, .6], [560, .5], [480, .45]], WK_DATA_MAX);
+        const th = wkFit(img, [[240, .7], [200, .55], [160, .5]], WK_TH_MAX);
+        if (!data || !th) { toast('この写真は大きすぎて、小さくできませんでした。別の写真を試してください', true); return; }
+        const cap = (prompt('写真の説明（なくてもよい。40文字まで）', '') || '').trim().slice(0, 40);
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = { data, th, by: myKey(), byName: myName, t: Date.now() };
+        if (cap) rec.cap = cap;
+        await backend.setPhoto(gatherId, key, id, rec);
+        (wkPhotos[key] = wkPhotos[key] || {})[id] = rec;
+        if (!wkAvatars[key]) await wkSetAvatar(key, id, img);   // 最初の写真は、そのまま顔写真にする
+        toast('写真を載せました');
+        if (wkView.mode === 'page' && wkView.key === key) wkRender(true);
+        else if (wkView.mode === 'edit' && wkView.key === key && $('wkEBox')) $('wkEBox').outerHTML = wkEditBoxHtml(key);
+      } catch (e) { toast('写真を載せられませんでした：' + (e.message || e), true); }
+    }
+    async function wkSetAvatar(key, id, imgOpt) {
+      const r = (wkPhotos[key] || {})[id];
+      if (!r) return;
+      const img = imgOpt || await wkLoadImg(r.data), av = wkFit(img, [[112, .75], [96, .6], [80, .5]], WK_AV_MAX, true);
+      if (!av) { toast('顔写真にできませんでした', true); return; }
+      await backend.setAvatar(gatherId, key, { id, img: av, by: myKey(), byName: myName, t: Date.now() });
+    }
+    function wkCloseLb() { $('wkLb').hidden = true; $('wkLb').innerHTML = ''; }
+    function wkShowPhoto(key, id) {
+      const r = (wkPhotos[key] || {})[id];
+      if (!r) return;
+      const mine = key === myKey() || r.by === myKey(), isMain = wkAvatars[key] && wkAvatars[key].id === id;
+      $('wkLb').innerHTML = `<div class="wk-lb-card"><img alt="" src="${esc(r.data)}">
+        <div class="wk-meta">${r.cap ? esc(r.cap) + '　' : ''}${esc(r.byName || '')}さんが載せました（${wkDate(r.t)}）</div>
+        <div class="wk-acts">${isMain ? '' : `<button data-lb="main" data-k="${esc(key)}" data-i="${esc(id)}">顔写真にする</button>`}${mine ? `<button class="sub" data-lb="del" data-k="${esc(key)}" data-i="${esc(id)}">消す</button>` : ''}<button class="sub" data-lb="close">閉じる</button></div></div>`;
+      $('wkLb').hidden = false;
+    }
+    async function wkDelPhoto(key, id) {
+      if (!confirm('この写真を消しますか？（元に戻せません）')) return;
+      try {
+        await backend.setPhoto(gatherId, key, id, null);
+        if (wkAvatars[key] && wkAvatars[key].id === id) await backend.setAvatar(gatherId, key, null);
+        if (wkPhotos[key]) delete wkPhotos[key][id];
+        wkCloseLb(); toast('消しました'); if (wkView.mode === 'page' && wkView.key === key) wkRender(true);
+      } catch (e) { toast('消せませんでした：' + (e.message || e), true); }
+    }
+    $('wkLb').addEventListener('click', async e => {
+      if (e.target === $('wkLb')) { wkCloseLb(); return; }
+      const b = e.target.closest('[data-lb]');
+      if (!b) return;
+      const a = b.dataset.lb, k = b.dataset.k, i = b.dataset.i;
+      if (a === 'close') wkCloseLb();
+      else if (a === 'del') wkDelPhoto(k, i);
+      else if (a === 'main') { try { await wkSetAvatar(k, i); toast('顔写真にしました'); wkCloseLb(); } catch (x) { toast('顔写真にできませんでした：' + (x.message || x), true); } }
+    });
+    $('wkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (wkFileKey) wkAddPhoto(wkFileKey, f); });
+    async function wkOpenHist(key) {
+      wkGo({ mode: 'hist', key, rows: null });
+      try {
+        const h = await backend.getHist(gatherId, key);
+        const asc = Object.entries(h).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, r]) => ({ id, ...r }));
+        asc.forEach((r, i) => { r.d = String(r.body || '').length - (i ? String(asc[i - 1].body || '').length : 0); });
+        if (wkView.mode === 'hist' && wkView.key === key) { wkView.rows = asc.reverse(); wkView.all = h; wkRender(true); }
+      } catch (e) { toast('履歴を読み込めませんでした：' + (e.message || e), true); }
+    }
+    async function wkWrite(key, name, body, info, rv, au) {   // 保存と、履歴への記録。同時に直されていたら false
+      const cur = wkPages[key], base = cur ? cur.rev : 0;
+      const rec = { name, body, rev: base + 1, by: au ? au.by : myKey(), byName: au ? au.byName : myName, t: Date.now() };   // 承認で反映するときは、直した人の名前で記録して、承認した人を添える
+      if (au && au.ap) rec.ap = au.ap;
+      if (Object.keys(info).length) rec.info = info;
+      if (!(await backend.savePage(gatherId, key, base, rec))) return false;
+      const h = { body, rev: rec.rev, by: rec.by, byName: rec.byName, t: rec.t };
+      if (rec.info) h.info = info;
+      if (rec.ap) h.ap = rec.ap;
+      if (rv) h.rv = rv;
+      await backend.addHist(gatherId, key, Date.now().toString(36) + Math.random().toString(36).slice(2, 6), h);
+      return true;
+    }
+    function wkReadForm() {
+      const info = {}, vk = wkView.key;
+      WK_INFO.forEach(([k]) => { const el = $('wkI_' + k), v = el ? el.value.replace(/\s+/g, ' ').trim().slice(0, WK_INFO_MAX) : ''; if (v) info[k] = v; });
+      const secs = [...document.querySelectorAll('#wkRoot .wk-sx')].map(t => ({ t: t.dataset.t, x: t.value.replace(/\r/g, '').replace(/^## /gm, '').trim() }));
+      return { body: wkSecJoin(secs), info: vk && vk !== myKey() ? { ...wkInfoOf(wkPages[vk]) } : info };
+    }
+    async function wkSave(key) {
+      const was = wkOnboarded(), { body, info } = wkReadForm(), cur = wkPages[key], who = wkWho(key);
+      if (!body && !Object.keys(info).length) { toast('基本情報か本文に、何か書いてください', true); return; }
+      if (body.length > WK_MAX) { toast('本文が長すぎます（' + body.length + '文字。' + WK_MAX + '文字まで）', true); return; }
+      if (cur && cur.body === body && JSON.stringify(wkInfoOf(cur)) === JSON.stringify(info)) { wkGo({ mode: 'page', key }); return; }
+      if (!gatherId) { toast('準備中です。少し待ってからもう一度押してください', true); return; }
+      if (wkModeOf(key) === 'wait') { toast('読み込んでいます。少し待ってからもう一度押してください', true); return; }
+      if (wkModeOf(key) === 'approve') { await wkSubmitProposal(key, body, info, ($('wkNote') || {}).value); return; }
+      const clash = () => { wkView.draft = body; wkView.draftInfo = info; wkView.base = (wkPages[key] || {}).rev; wkRender(true); };
+      if (cur && wkView.base !== undefined && cur.rev !== wkView.base) {   // 開いたあとに、他の人が直していた
+        clash(); toast('書いている間に、他の人が直しました。最新を読み込みました。内容を見比べて、もう一度保存してください', true, 8000);
+        return;
+      }
+      try {
+        if (!(await wkWrite(key, who.name, body, info))) { clash(); toast('同時に他の人が直しました。最新を読み込みました。もう一度保存してください', true, 8000); return; }
+        toast('保存しました'); wkGo({ mode: 'page', key });
+        if (key === myKey()) wkAnnounce(was);
+      } catch (e) { toast('保存できませんでした：' + (e.message || e), true); }
+    }
+    async function wkRevert(key, id) {
+      const r = wkView.all && wkView.all[id];
+      if (!r) return;
+      if (!confirm('第' + r.rev + '版の内容に戻しますか？（いまの内容は、履歴に残ります）')) return;
+      try {
+        if (!(await wkWrite(key, wkWho(key).name, r.body, key === myKey() ? wkInfoOf(r) : wkInfoOf(wkPages[key]), r.rev))) { toast('同時に他の人が直しました。もう一度試してください', true); return; }
+        toast('戻しました'); wkGo({ mode: 'page', key });
+      } catch (e) { toast('戻せませんでした：' + (e.message || e), true); }
+    }
+    $('wkRoot').addEventListener('click', e => {
+      const b = e.target.closest('[data-wk]');
+      if (!b) return;
+      const a = b.dataset.wk, k = b.dataset.k;
+      if (a === 'list') wkGo({ mode: 'list' });
+      else if (a === 'acc') { const body = $('wkAb_' + b.dataset.i), on = body.hidden; body.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const t = body.querySelector('textarea'); t.focus(); } }
+      else if (a === 'gen') { wkGen = b.dataset.g; wkRender(true); }
+      else if (a === 'open') wkGo({ mode: 'page', key: k });
+      else if (a === 'edit') { if (wkModeOf(k) === 'wait') toast('読み込んでいます。少し待ってからもう一度押してください', true); else wkGo({ mode: 'edit', key: k, base: (wkPages[k] || {}).rev }); }
+      else if (a === 'cancel') {
+        const pg = wkPages[k], f0 = wkReadForm();
+        const same = wkView.draft == null && f0.body === wkSecJoin(wkSecSplit(pg ? pg.body : '')) && JSON.stringify(f0.info) === JSON.stringify(wkInfoOf(pg));
+        if (same || confirm('書いた内容は、保存されません。やめますか？')) wkGo({ mode: 'page', key: k });
+      }
+      else if (a === 'save') wkSave(k);
+      else if (a === 'hist') { if (wkView.mode === 'ver') wkGo({ mode: 'hist', key: k, rows: wkView.rows, all: wkView.all }); else wkOpenHist(k); }
+      else if (a === 'ver') { const r = wkView.all && wkView.all[b.dataset.i]; if (r) wkGo({ mode: 'ver', key: k, row: { id: b.dataset.i, ...r }, rows: wkView.rows, all: wkView.all }); }
+      else if (a === 'revert') wkRevert(k, b.dataset.i);
+      else if (a === 'sec') wkGo(b.dataset.s === 'me' ? { mode: 'page', key: myKey() } : { mode: 'list' });
+      else if (a === 'choose') wkChoose(b.dataset.f === '1');
+      else if (a === 'prop') { wkGo({ mode: 'prop', key: k, psub: 'in' }); wkLoadProps(k, true); if (k === myKey()) { wkLoadHistC(k); wkLoadSent(true); } }
+      else if (a === 'full') { const box = b.closest('.wk-prop').querySelector('.wk-full'); box.hidden = !box.hidden; b.textContent = box.hidden ? '全文を見る' : '全文を閉じる'; }
+      else if (a === 'psub') { wkView.psub = b.dataset.s; wkRender(true); if (b.dataset.s === 'out') wkLoadSent(true); }
+      else if (a === 'approveall') wkApproveAll(k);
+      else if (a === 'approve') wkApprove(k, b.dataset.i);
+      else if (a === 'reject') wkReject(k, b.dataset.i);
+      else if (a === 'withdraw') wkWithdraw(k, b.dataset.i);
+      else if (a === 'addphoto') { wkFileKey = k; $('wkFile').click(); }
+      else if (a === 'photo') wkShowPhoto(k, b.dataset.i);
+      else if (a === 'goto') { const h = document.getElementById('wkh' + b.dataset.i); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    $('wkRoot').addEventListener('input', e => {
+      if (e.target.id !== 'wkSearch') return;
+      wkQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      wkRender(true);
+      const s2 = $('wkSearch');
+      if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (x) {} }
+    });
 
     // ---------- 通知（プッシュ通知）：下のバーの「設定」から、各自がオン・オフを選ぶ ----------
     //  親のスイッチ（通知を受け取る／通知を送る）と、その中の子のスイッチ。子は、親がオフの間はオフに見えて押せないが、
@@ -1702,10 +2639,10 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     const isStandalone = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     const pushCapable = () => hasFirebase && !!VAPID_KEY && 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window && typeof firebase.messaging === 'function';
     // 初期値：親はオフ（押した最初の1回で、端末の許可が出る）。子は、イベント作成・満員がオン、そのほかはオフ
-    const PUSH_DEF = { recv: false, send: false, ev: true, full: true, heart: false, bu: false, rota: false, mk: true, cm: false };
+    const PUSH_DEF = { recv: false, send: false, ev: true, full: true, heart: false, bu: false, rota: false, mk: true, cm: false, pr: false };
     const PUSH_KEYS = Object.keys(PUSH_DEF);
-    const PUSH_SW = { recv: 'swRecv', send: 'swSend', ev: 'swEv', bu: 'swBu', rota: 'swRota', heart: 'swHeart', full: 'swFull', mk: 'swMk', cm: 'swCm' };
-    const PUSH_PARENT = { ev: 'recv', bu: 'recv', rota: 'recv', heart: 'recv', full: 'recv', cm: 'recv', mk: 'send' };
+    const PUSH_SW = { recv: 'swRecv', send: 'swSend', ev: 'swEv', bu: 'swBu', rota: 'swRota', heart: 'swHeart', full: 'swFull', mk: 'swMk', cm: 'swCm', pr: 'swPr' };
+    const PUSH_PARENT = { ev: 'recv', bu: 'recv', rota: 'recv', heart: 'recv', full: 'recv', cm: 'recv', pr: 'recv', mk: 'send' };
     const pushState = () => ({ ...PUSH_DEF, ...(load('push', null) || {}) });
     const pushPrefs = p => Object.fromEntries(PUSH_KEYS.map(k => [k, !!p[k]]));
     async function tokenKey(token) {
@@ -1796,7 +2733,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       } catch (e) {}
     }
 
-    function stopGatherings() { if (unwatchG) { unwatchG(); unwatchG = null; } gatherId = null; gatherData = null; }
+    function stopGatherings() { if (unwatchG) { unwatchG(); unwatchG = null; } stopWiki(); gatherId = null; gatherData = null; }
     function onGatherUpdate(data) {
       gatherData = data && typeof data === 'object' ? data : {};
       // 開催日が過ぎたものは、見つけた人が消す（だれが消しても同じ）
@@ -2242,7 +3179,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const none = '<div class="chips"><span class="none-txt">いません</span></div>';
       const build = anim => {
         const chips = (list, extra) => list.map(m => locked ? `<span class="chip mask${extra}">●●●</span>`
-          : `<span class="chip${m.key === myKey() ? ' me' : ''}${extra}${anim && isNew(m) ? ' new' : ''}">${esc(disp(m))}<small>${ago(m.t)}</small></span>`).join('');
+          : `<span class="chip tap${m.key === myKey() ? ' me' : ''}${extra}${anim && isNew(m) ? ' new' : ''}" data-wkgo="${esc(m.key)}" role="link">${esc(disp(m))}<small>${ago(m.t)}</small></span>`).join('');
         const card = (cls, icon, title, list, go) => `<div class="place ${cls}"><div class="ph"><span class="pt">${ic(icon)}${title}</span><span class="pc"><b class="pn${anim && prev && prev.counts[cls] !== list.length ? ' bump' : ''}">${list.length}</b><span class="pu">人</span></span></div>`
           + (list.length ? `<div class="chips">${chips(list, '')}</div>` : none)
           + (go && go.length ? `<div class="psub">${ic('walk')}向かっている ${go.length}人</div><div class="chips">${chips(go, ' go')}</div>` : '') + '</div>';
@@ -2253,6 +3190,11 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       seenNow.plain = plain;
       $('places').innerHTML = build(true);
     }
+
+    $('places').addEventListener('click', e => {   // 名前をタップしたら、その人の紹介ページへ
+      const c = e.target.closest('[data-wkgo]');
+      if (c && typeof wkGo === 'function') { setTab(5); wkGo({ mode: 'page', key: c.dataset.wkgo }); }
+    });
 
     setInterval(() => { if (roomId && roomData) renderBushitsu(); }, 10000);   // 「N分前」と時間切れを、時間とともに更新
 
@@ -2520,9 +3462,15 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       }, { enableHighAccuracy: false, timeout: 20000 });
     };
     geoStart();
+    $('swWkFree').onclick = async () => {
+      if (!gatherId) { toast('準備中です。少し待ってからもう一度押してください', true); return; }
+      const on = !(wkPrefs[myKey()] && wkPrefs[myKey()].free);
+      try { await backend.setPref(gatherId, myKey(), { free: on, t: Date.now() }); wkPrefs[myKey()] = { free: on, t: Date.now() }; renderWkPref(); toast(on ? '承認なしで、だれでも直せるようにしました' : '承認制に戻しました'); }
+      catch (e) { toast('変えられませんでした：' + (e.message || e), true); }
+    };
     $('swRecv').onclick = () => toggleParent('recv');
     $('swSend').onclick = () => toggleParent('send');
-    ['ev', 'bu', 'rota', 'heart', 'full', 'cm', 'mk'].forEach(k => { $(PUSH_SW[k]).onclick = () => togglePref(k); });
+    ['ev', 'bu', 'rota', 'heart', 'full', 'cm', 'pr', 'mk'].forEach(k => { $(PUSH_SW[k]).onclick = () => togglePref(k); });
     // アップデートのお知らせ：×はその日だけ閉じる（日を跨ぐと、また出る）。「二度と表示しない」は、ずっと出さない。公開から3週間たつと、ぜんぶ出さない
     const NOTICE_UNTIL = new Date('2026-12-11T00:00:00+09:00').getTime();
     function renderNotice() {
@@ -2586,9 +3534,9 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const resume = !!myName && !!todayRid && load('lastRoom', '') === todayRid;
       if (resume) {
         try { startTab = +sessionStorage.getItem(STORE_PREFIX + 'tab') || 0; } catch (e) {}
-        if (startTab !== 2 && !(startTab === 4 && SHOW_SETTINGS) && !(SHOW_SHOPS && (startTab === 1 || startTab === 3))) startTab = 0;
+        if (startTab !== 2 && startTab !== 5 && !(startTab === 4 && SHOW_SETTINGS) && !(SHOW_SHOPS && (startTab === 1 || startTab === 3))) startTab = 0;
         $('buDate').textContent = $('roomDate').textContent = today.label; $('remain').textContent = '読み込み中…';
-        [1, 2, 3, 4].forEach(i => { $('pane' + i).hidden = i !== startTab; });   // 先に見せるタブだけを残す（お店を選ぶ画面が、一瞬のぞくのを防ぐ）
+        [1, 2, 3, 4, 5].forEach(i => { $('pane' + i).hidden = i !== startTab; });   // 先に見せるタブだけを残す（お店を選ぶ画面が、一瞬のぞくのを防ぐ）
         show(startTab ? 'room' : 'bushitsu');
       }
       try { uid = await backend.init(); }
