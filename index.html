@@ -2448,7 +2448,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     function wkEditBoxHtml(key) {   // 編集画面の右上：写真を入れる箱（顔写真があれば、それを出す）
       const ph = wkPhotos[key], first = ph ? Object.values(ph)[0] : null, img = (wkAvatars[key] && wkAvatars[key].img) || (first && first.th);
-      return `<button type="button" class="wk-ebox" id="wkEBox" data-wk="addphoto" data-k="${esc(key)}" aria-label="写真を追加">${img ? `<img alt="" src="${esc(img)}">` : '<span>＋</span><small>写真</small>'}</button>`;
+      return `<button type="button" class="wk-ebox" id="wkEBox" data-wk="${img ? 'editphoto' : 'addphoto'}" data-k="${esc(key)}" aria-label="${img ? '写真を見る・消す・追加する' : '写真を追加'}">${img ? `<img alt="" src="${esc(img)}">` : '<span>＋</span><small>写真</small>'}</button>`;
     }
     async function wkLoadPhotos(key) {
       if (wkPhotos[key] !== undefined && wkPhotos[key] !== null) return;
@@ -2508,22 +2508,29 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       await backend.setAvatar(gatherId, key, { id, img: av, by: myKey(), byName: myName, t: Date.now() });
     }
     function wkCloseLb() { $('wkLb').hidden = true; $('wkLb').innerHTML = ''; }
-    function wkShowPhoto(key, id) {
+    function wkShowPhoto(key, id, fromEdit) {
       const r = (wkPhotos[key] || {})[id];
       if (!r) return;
       const mine = key === myKey() || r.by === myKey(), isMain = wkAvatars[key] && wkAvatars[key].id === id;
+      const canAdd = fromEdit && Object.keys(wkPhotos[key] || {}).length < WK_PHOTO_MAX;
       $('wkLb').innerHTML = `<div class="wk-lb-card"><img alt="" src="${esc(r.data)}">
         <div class="wk-meta">${r.cap ? esc(r.cap) + '　' : ''}${esc(r.byName || '')}さんが載せました（${wkDate(r.t)}）</div>
-        <div class="wk-acts">${isMain ? '' : `<button data-lb="main" data-k="${esc(key)}" data-i="${esc(id)}">顔写真にする</button>`}${mine ? `<button class="sub" data-lb="del" data-k="${esc(key)}" data-i="${esc(id)}">消す</button>` : ''}<button class="sub" data-lb="close">閉じる</button></div></div>`;
+        <div class="wk-acts">${canAdd ? `<button data-lb="add" data-k="${esc(key)}">追加</button>` : ''}${isMain ? '' : `<button data-lb="main" data-k="${esc(key)}" data-i="${esc(id)}">顔写真にする</button>`}${mine ? `<button class="sub" data-lb="del" data-k="${esc(key)}" data-i="${esc(id)}">消す</button>` : ''}<button class="sub" data-lb="close">閉じる</button></div></div>`;
       $('wkLb').hidden = false;
     }
     async function wkDelPhoto(key, id) {
       if (!confirm('この写真を消しますか？（元に戻せません）')) return;
       try {
         await backend.setPhoto(gatherId, key, id, null);
-        if (wkAvatars[key] && wkAvatars[key].id === id) await backend.setAvatar(gatherId, key, null);
         if (wkPhotos[key]) delete wkPhotos[key][id];
-        wkCloseLb(); toast('消しました'); if (wkView.mode === 'page' && wkView.key === key) wkRender(true);
+        if (wkAvatars[key] && wkAvatars[key].id === id) {
+          await backend.setAvatar(gatherId, key, null); delete wkAvatars[key];
+          const next = Object.keys(wkPhotos[key] || {}).sort()[0];   // ほかの写真が残っていれば、それを顔写真にする
+          if (next) { try { await wkSetAvatar(key, next); } catch (x) {} }
+        }
+        wkCloseLb(); toast('消しました');
+        if (wkView.mode === 'page' && wkView.key === key) wkRender(true);
+        else if (wkView.mode === 'edit' && wkView.key === key && $('wkEBox')) $('wkEBox').outerHTML = wkEditBoxHtml(key);
       } catch (e) { toast('消せませんでした：' + (e.message || e), true); }
     }
     $('wkLb').addEventListener('click', async e => {
@@ -2533,6 +2540,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const a = b.dataset.lb, k = b.dataset.k, i = b.dataset.i;
       if (a === 'close') wkCloseLb();
       else if (a === 'del') wkDelPhoto(k, i);
+      else if (a === 'add') { wkCloseLb(); wkFileKey = k; $('wkFile').click(); }
       else if (a === 'main') { try { await wkSetAvatar(k, i); toast('顔写真にしました'); wkCloseLb(); } catch (x) { toast('顔写真にできませんでした：' + (x.message || x), true); } }
     });
     $('wkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (wkFileKey) wkAddPhoto(wkFileKey, f); });
@@ -2621,6 +2629,12 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       else if (a === 'withdraw') wkWithdraw(k, b.dataset.i);
       else if (a === 'addphoto') { wkFileKey = k; $('wkFile').click(); }
       else if (a === 'photo') wkShowPhoto(k, b.dataset.i);
+      else if (a === 'editphoto') {   // 編集画面の写真の箱：写真があるときは、見る・消す・追加するの窓を開く
+        wkLoadPhotos(k).then(() => {
+          const ph = wkPhotos[k] || {}, av = wkAvatars[k], id = av && ph[av.id] ? av.id : Object.keys(ph).sort()[0];
+          if (id) wkShowPhoto(k, id, true); else { wkFileKey = k; $('wkFile').click(); }
+        });
+      }
       else if (a === 'goto') { const h = document.getElementById('wkh' + b.dataset.i); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
     $('wkRoot').addEventListener('input', e => {
