@@ -872,7 +872,7 @@
           <div class="set-row child"><span>自分のイベントが満員のとき</span><button class="sw" id="swFull" role="switch" aria-checked="false" aria-label="自分のイベントが満員のとき"></button></div>
           <div class="set-row child"><span>行くイベントにコメントが書き込まれたとき</span><button class="sw" id="swCm" role="switch" aria-checked="false" aria-label="行くイベントにコメントが書き込まれたとき"></button></div>
           <div class="set-sub">紹介</div>
-          <div class="set-row child"><span>自分の紹介に、修正案が提案されたとき</span><button class="sw" id="swPr" role="switch" aria-checked="false" aria-label="自分の紹介に、修正案が提案されたとき"></button></div>
+          <div class="set-row child"><span>自分の紹介に、編集案が提案されたとき</span><button class="sw" id="swPr" role="switch" aria-checked="false" aria-label="自分の紹介に、編集案が提案されたとき"></button></div>
         </div>
         <p class="set-head">通知を送る</p>
         <div class="set-group">
@@ -1919,11 +1919,11 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     const wkSecJoin = secs => secs.filter(s => s.x).map(s => '## ' + s.t + '\n' + s.x).join('\n\n');
     const WK_TEMPLATE = '';
-    // 本文が空のページ・修正案・履歴は、Firebase には「本文の項目がない」形で入る（空の文字は保存されない）。読むときに、空の文字へそろえる
+    // 本文が空のページ・編集案・履歴は、Firebase には「本文の項目がない」形で入る（空の文字は保存されない）。読むときに、空の文字へそろえる
     function wkFixBodies(m) { Object.values(m || {}).forEach(o => { if (o && typeof o === 'object' && o.body == null) o.body = ''; }); return m; }
     let wkPages = {}, wkMembers = {}, wkUnwatch = [], wkView = { mode: 'list' }, wkQuery = '', wkGen = '', wkRegistered = false;
     let wkPhotos = {}, wkAvatars = {}, wkAvUnwatch = null, wkAvOn = false, wkFileKey = null;
-    let wkSent, wkHistC = {}, wkPrefs = {}, wkMyProps = {}, wkProps = {}, wkGot = { members: false, prefs: false, pages: false };   // 承認：本人の設定／自分宛ての修正案（つねに見張る）／ほかの人のページの修正案（開いたときに読む）   // 写真：ページごとに、開いたときに読む。顔写真（小さい丸）は、紹介のタブを開いたときに、まとめて読む
+    let wkSent, wkHistC = {}, wkPrefs = {}, wkMyProps = {}, wkProps = {}, wkGot = { members: false, prefs: false, pages: false };   // 承認：本人の設定／自分宛ての編集案（つねに見張る）／ほかの人のページの編集案（開いたときに読む）   // 写真：ページごとに、開いたときに読む。顔写真（小さい丸）は、紹介のタブを開いたときに、まとめて読む
     function startWiki(g) {
       stopWiki();
       wkUnwatch = [
@@ -2011,7 +2011,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     function wkTabs(key, on) {
       const t = (a, label) => `<button class="${a === on ? 'on' : ''}" data-wk="${a}" data-k="${esc(key)}">${label}</button>`;
       const n = wkTabCount(key);
-      return `<div class="wk-tabs">${t('open', 'ページ')}${t('prop', '修正案' + (n ? '（' + n + '）' : ''))}${t('hist', '履歴')}</div>`;
+      return `<div class="wk-tabs">${t('open', 'ページ')}${t('prop', '編集案' + (n ? '（' + n + '）' : ''))}${key === myKey() ? t('hist', '履歴') : ''}</div>`;   // 履歴は本人だけ
     }
     function wkGo(view) { wkView = view; wkRender(true); const r = $('room'); if (r) r.scrollTop = 0; }
     function wkRender(force) {
@@ -2020,7 +2020,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (!wkAvOn && gatherId) { wkAvOn = true; wkAvUnwatch = backend.watchWiki(gatherId, 'avatars', d => { wkAvatars = d || {}; wkRender(); }); }   // 先に印を付ける（お試しモードは、すぐ呼び返されるため）
       if (wkView.mode === 'edit' && !force) return;   // 書いている途中は、他の人の更新で、画面を作り直さない
       const me0 = myKey(), others = wkView.mode === 'list' || (wkView.key && wkView.key !== me0);
-      if (others) {   // ほかの人の紹介は、準備（自分の紹介を少し書く・修正案の扱いを選ぶ）が終わるまで、見せない
+      if (others) {   // ほかの人の紹介は、準備（自分の紹介を少し書く・編集案の扱いを選ぶ）が終わるまで、見せない
         if (!wkReady()) { root.innerHTML = '<div class="wk-sub">読み込んでいます…</div>'; return; }
         if (!wkOnboarded()) { root.innerHTML = wkLockedHtml(); return; }
       }
@@ -2058,7 +2058,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       return `${wkSegHtml('all')}
         <input id="wkSearch" type="search" placeholder="名前や、書かれている言葉で探す" autocomplete="off" value="${esc(wkQuery)}">
         ${chips}
-        ${recent.length ? `<div class="wk-sec">最近の更新</div><div class="wk-list">${recent.map(r => row(r.x, r.p.byName + 'さんが直しました（' + wkDate(r.p.t) + '）')).join('')}</div>` : ''}
+        ${recent.length ? `<div class="wk-sec">最近の更新</div><div class="wk-list">${recent.map(r => row(r.x, r.p.byName + 'さんが編集しました（' + wkDate(r.p.t) + '）')).join('')}</div>` : ''}
         <div class="wk-sec">${q ? '見つかった人' : wkGen ? (wkGen === '?' ? '代が分からない人' : wkGen + '代') : 'みんな'}（${items.length}人）</div>
         <div class="wk-list">${items.length ? items.map(x => row(x)).join('') : '<div class="wk-item wk-empty">見つかりません</div>'}</div>`;
     }
@@ -2072,7 +2072,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         ${key === myKey() && wkReady() && !wkOnboarded() ? wkOnboardHtml() : ''}
         ${pg ? `${wkInfoHtml(wkInfoOf(pg), who)}${f.toc}<div class="wk-body">${f.html || '<span class="wk-empty">本文がまだありません。</span>'}</div><div class="wk-meta">最終更新：${esc(pg.byName || '')}さん（${wkDate(pg.t)}）・第${pg.rev}版${pg.ap ? `（${esc(pg.ap)}さんが承認）` : ''}</div>`
              : `<div class="wk-body wk-empty">まだ紹介がありません。${esc(who.name)}さんのページを、最初に書いてみませんか？</div>`}
-        <div class="wk-acts"><button data-wk="edit" data-k="${esc(key)}">${wkModeOf(key) === 'approve' ? '修正案を送る' : (pg ? '書き足す・直す' : 'ページを作る')}</button></div>
+        <div class="wk-acts"><button data-wk="edit" data-k="${esc(key)}">${wkModeOf(key) === 'approve' ? '編集案を送る' : (pg ? '書き足す・直す' : 'ページを作る')}</button></div>
         ${wkGalleryHtml(key)}`;
     }
     function wkEditHtml(key) {
@@ -2088,7 +2088,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         <div class="wk-count" id="wkCount"></div>
         <p class="wk-warn">個人情報（電話番号・住所・SNSのIDなど）や、本人が嫌がることは書かないでください。</p>
         ${approve ? `<input id="wkNote" maxlength="60" autocomplete="off" placeholder="変更の説明（なくてもよい。60文字まで）" value="${esc(mine ? mine[1].note || '' : '')}" style="margin-top:10px">` : ''}
-        <div class="wk-acts"><button data-wk="save" data-k="${esc(key)}">${approve ? '修正案を送る' : 'この内容で更新'}</button></div>`;
+        <div class="wk-acts"><button data-wk="save" data-k="${esc(key)}">${approve ? '編集案を送る' : 'この内容で更新'}</button></div>`;
     }
     function wkHistHtml(v) {
       const rows = v.rows, who = wkWho(v.key);
@@ -2106,7 +2106,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         ${wkInfoHtml(wkInfoOf(r), who)}<div class="wk-body">${f.html || '<span class="wk-empty">本文がありません。</span>'}</div>
         <div class="wk-acts">${isCur ? '<button disabled>いまの版です</button>' : `<button data-wk="revert" data-k="${esc(v.key)}" data-i="${esc(r.id)}">この版に戻す</button>`}</div>`;
     }
-    // ---- 入口：自分の紹介と、みんなの紹介を分ける。みんなの紹介は、準備（①自分の紹介を少し書く ②修正案の扱いを選ぶ）が終わるまで、見られない・直せない
+    // ---- 入口：自分の紹介と、みんなの紹介を分ける。みんなの紹介は、準備（①自分の紹介を少し書く ②編集案の扱いを選ぶ）が終わるまで、見られない・直せない
     const wkReady = () => wkGot.members && wkGot.prefs && wkGot.pages;
     const wkHasContent = pg => !!pg && WK_INFO.every(([k]) => String(wkInfoOf(pg)[k] || '').trim());   // 基本情報を、すべて埋めている
     const wkStep = () => { const pf = wkPrefs[myKey()]; return { filled: wkHasContent(wkPages[myKey()]), chose: !!pf && typeof pf.free === 'boolean', free: !!(pf && pf.free) }; };
@@ -2121,10 +2121,10 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const mark = ok => ok ? ic('check') : '';
       return `<div class="wk-onb"><div class="wk-onb-t">プロフィールを書いて、ロックを解除しよう！</div>
         <div class="wk-step${st.filled ? ' ok' : ''}"><span class="wk-n">${st.filled ? mark(true) : '1'}</span><div><b>自分の基本情報を、すべて書く</b>${st.filled ? '' : `<div class="wk-acts"><button data-wk="edit" data-k="${esc(me)}">自分の紹介を書く</button></div>`}</div></div>
-        <div class="wk-step${st.chose ? ' ok' : ''}"><span class="wk-n">${st.chose ? mark(true) : '2'}</span><div><b>ほかの人の「修正案」の扱いを選ぶ</b>
+        <div class="wk-step${st.chose ? ' ok' : ''}"><span class="wk-n">${st.chose ? mark(true) : '2'}</span><div><b>ほかの人の「編集案」の扱いを選ぶ</b>
           ${st.chose ? `<div class="wk-sub">${st.free ? '自動で反映する' : '承認してから反映する'}</div>`
             : `<div class="wk-choice">
-              <button data-wk="choose" data-f="0"><b>承認してから反映する</b><small>修正案があなたに届き、あなたが承認したときだけ、ページに反映されます。</small></button>
+              <button data-wk="choose" data-f="0"><b>承認してから反映する</b><small>編集案があなたに届き、あなたが承認したときだけ、ページに反映されます。</small></button>
               <button data-wk="choose" data-f="1"><b>自動で反映する</b><small>承認なしで、だれでもすぐに直せます。あとから、履歴で戻せます。</small></button></div>`}</div></div>
 </div>`;
     }
@@ -2154,7 +2154,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       } catch (e) { toast('選べませんでした：' + (e.message || e), true); }
     }
 
-    // ---- 承認：本人のページは、初期値では「承認制」。ほかの人の変更は「修正案」になり、本人が承認すると、ページに反映される。
+    // ---- 承認：本人のページは、初期値では「承認制」。ほかの人の変更は「編集案」になり、本人が承認すると、ページに反映される。
     //  本人が設定で「承認なしで直せる」にしたとき、まだアプリを使っていない人のページ、自分のページは、そのまま直せる。
     //  （本人かどうかは、名前で見分けているだけ。同じ名前で入れば、その人として扱われる。仲間うちの約束ごとで、厳密な本人確認ではない）
     function wkModeOf(key) {
@@ -2177,14 +2177,14 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     }
     function wkBannerHtml(key) {
       const n = wkOpenCount(key);
-      return key === myKey() && n ? `<div class="wk-note"><b>承認待ちの修正案が${n}件あります。</b>「修正案」を見てください。</div>` : '';
+      return key === myKey() && n ? `<div class="wk-note"><b>承認待ちの編集案が${n}件あります。</b>「編集案」を見てください。</div>` : '';
     }
     async function wkLoadProps(key, force) {
       if (key === myKey() || !gatherId) return;
       if (!force && wkProps[key] !== undefined) return;
       if (wkProps[key] === undefined) wkProps[key] = null;   // 読み込み中
       try { wkProps[key] = await backend.getProposals(gatherId, key); }
-      catch (e) { wkProps[key] = {}; toast('修正案を読み込めませんでした：' + (e.message || e), true); }
+      catch (e) { wkProps[key] = {}; toast('編集案を読み込めませんでした：' + (e.message || e), true); }
       if ((wkView.mode === 'page' || wkView.mode === 'prop') && wkView.key === key) wkRender(true);
     }
     const wkLines = text => String(text || '').split('\n').map(x => x.trimEnd()).filter(x => x.trim());
@@ -2198,7 +2198,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       while (j < m) out.push({ t: '+', s: b[j++] });
       return out;
     }
-    // 全文：修正案を反映したあとの本文を、そのまま読める形で出す。足された行は緑、消された行は赤と横線
+    // 全文：編集案を反映したあとの本文を、そのまま読める形で出す。足された行は緑、消された行は赤と横線
     function wkFullDiff(oldBody, newBody, selfKey) {
       const ops = wkDiffLines(wkLines(oldBody), wkLines(newBody), true), people = wkList(), idx = wkNameIndex(people, selfKey);
       const rows = ops.map(o => {
@@ -2216,7 +2216,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const rows = d.slice(0, 60).map(x => `<div class="wk-d ${x.t === '+' ? 'add' : 'del'}">${x.t === '+' ? '＋' : '－'} ${show(x.s)}</div>`);
       return ir.join('') + rows.join('') + (d.length > 60 ? '<div class="wk-d">…ほかにも変更があります</div>' : '') || '<div class="wk-d">変更はありません</div>';
     }
-    // 修正案が出されたときの版（あれば）との違いを見せる。承認すると、その修正案が変えた項目だけが、いまのページに反映される
+    // 編集案が出されたときの版（あれば）との違いを見せる。承認すると、その編集案が変えた項目だけが、いまのページに反映される
     function wkBaseSync(key, p) {
       const cur = wkPages[key];
       if (cur && cur.rev === p.base) return cur.body;
@@ -2233,13 +2233,13 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         if (wkView.mode === 'prop' && wkView.key === key) wkRender(true);
       } catch (e) {}
     }
-    function wkMergeBody(cur, base, prop) {   // 項目ごとに、修正案で変わった項目だけを、いまの内容に重ねる
+    function wkMergeBody(cur, base, prop) {   // 項目ごとに、編集案で変わった項目だけを、いまの内容に重ねる
       if (base == null) return prop;
       const c = wkSecSplit(cur), b = wkSecSplit(base), p = wkSecSplit(prop), get = (arr, t) => (arr.find(x => x.t === t) || { x: '' }).x;
       const titles = c.map(x => x.t); p.forEach(x => { if (!titles.includes(x.t)) titles.push(x.t); });
       return wkSecJoin(titles.map(t => ({ t, x: get(p, t) !== get(b, t) ? get(p, t) : get(c, t) })));
     }
-    function wkMergeSections(cur, base, prop, skip, override) {   // 修正案で変わった項目だけを重ねる。skip の項目は重ねず、override の項目は指定の内容にする
+    function wkMergeSections(cur, base, prop, skip, override) {   // 編集案で変わった項目だけを重ねる。skip の項目は重ねず、override の項目は指定の内容にする
       const c = wkSecSplit(cur), b = wkSecSplit(base), p = wkSecSplit(prop), get = (arr, t) => (arr.find(x => x.t === t) || { x: '' }).x;
       const titles = c.map(x => x.t); p.forEach(x => { if (!titles.includes(x.t)) titles.push(x.t); });
       return wkSecJoin(titles.map(t => ({ t, x: override && t in override ? override[t] : skip && skip.has(t) ? get(c, t) : get(p, t) !== get(b, t) ? get(p, t) : get(c, t) })));
@@ -2266,14 +2266,14 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       }
       return { text: out.join('\n'), clean };
     }
-    async function wkLoadSent(force) {   // 自分が、ほかの人に送った修正案（全員ぶんを読む）
+    async function wkLoadSent(force) {   // 自分が、ほかの人に送った編集案（全員ぶんを読む）
       if (!gatherId || (!force && wkSent !== undefined)) return;
       if (wkSent === undefined) wkSent = null;
       const me = myKey(), keys = [...new Set([...Object.keys(wkMembers), ...Object.keys(wkPages)])].filter(k => k !== me);
       try {
         const lists = await Promise.all(keys.map(k => backend.getProposals(gatherId, k).then(d => Object.entries(d || {}).filter(([, p]) => p && p.by === me).map(([id, p]) => ({ key: k, id, ...p })))));
         wkSent = lists.flat().sort((a, b) => b.t - a.t);
-      } catch (e) { wkSent = []; toast('修正案を読み込めませんでした：' + (e.message || e), true); }
+      } catch (e) { wkSent = []; toast('編集案を読み込めませんでした：' + (e.message || e), true); }
       if (wkView.mode === 'prop' && wkView.key === me) wkRender(true);
     }
     function wkPropHtml(key) {
@@ -2286,26 +2286,26 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
         return `<div class="wk-prop"><div class="wk-post-h"><b>${esc(p.byName || '')}</b><span>${wkDate(p.t)}</span>${outdated && mineKey ? '<span class="wk-red">そのあと、ページが変わっています</span>' : ''}</div>${p.note ? `<div>${esc(p.note)}</div>` : ''}<div class="wk-diff">${dl(p)}</div><div class="wk-body wk-full" hidden>${wkFullDiff(wkBaseSync(key, p) != null ? wkBaseSync(key, p) : (cur ? cur.body : ''), p.body, key)}</div>
           <div class="wk-acts"><button class="sub" data-wk="full">全文を見る</button>${mineKey ? `<button data-wk="approve" data-k="${esc(key)}" data-i="${esc(p.id)}">承認する</button><button class="sub" data-wk="reject" data-k="${esc(key)}" data-i="${esc(p.id)}">却下する</button>` : `<button class="sub" data-wk="withdraw" data-k="${esc(key)}" data-i="${esc(p.id)}">取り下げる</button>`}</div></div>`;
       };
-      const res = p => `<div class="wk-item wk-hrow"><span class="wk-main"><span class="wk-name">${mineKey ? esc(p.byName || '') + 'さんの修正案' : '自分の修正案'}</span><span class="wk-gen">${p.st === 'merged' ? '承認されました' : '却下されました'}（${wkDate((p.res && p.res.t) || p.t)}）</span>${p.res && p.res.msg ? `<div class="wk-pre">${esc(p.res.msg)}</div>` : ''}</span></div>`;
+      const res = p => `<div class="wk-item wk-hrow"><span class="wk-main"><span class="wk-name">${mineKey ? esc(p.byName || '') + 'さんの編集案' : '自分の編集案'}</span><span class="wk-gen">${p.st === 'merged' ? '承認されました' : '却下されました'}（${wkDate((p.res && p.res.t) || p.t)}）</span>${p.res && p.res.msg ? `<div class="wk-pre">${esc(p.res.msg)}</div>` : ''}</span></div>`;
       if (mineKey) {
         const sub = wkView.psub === 'out' ? 'out' : 'in', outN = (wkSent || []).filter(p => p.st === 'open').length;
-        const seg = `<div class="wk-pillrow"><div class="wk-tabs wk-pills"><button class="${sub === 'in' ? 'on' : ''}" data-wk="psub" data-s="in">届いた修正案${open.length ? '（' + open.length + '）' : ''}</button><button class="${sub === 'out' ? 'on' : ''}" data-wk="psub" data-s="out">送った修正案${outN ? '（' + outN + '）' : ''}</button></div>${sub === 'in' && open.length > 1 ? '<button class="wk-all" data-wk="approveall" data-k="' + esc(key) + '">すべて承認</button>' : ''}</div>`;
+        const seg = `<div class="wk-pillrow"><div class="wk-tabs wk-pills"><button class="${sub === 'in' ? 'on' : ''}" data-wk="psub" data-s="in">届いた編集案${open.length ? '（' + open.length + '）' : ''}</button><button class="${sub === 'out' ? 'on' : ''}" data-wk="psub" data-s="out">送った編集案${outN ? '（' + outN + '）' : ''}</button></div>${sub === 'in' && open.length > 1 ? '<button class="wk-all" data-wk="approveall" data-k="' + esc(key) + '">すべて承認</button>' : ''}</div>`;
         let body;
         if (sub === 'in') {
-          body = `<div class="wk-list">${open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">届いている修正案はありません</div>'}</div>
+          body = `<div class="wk-list">${open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">届いている編集案はありません</div>'}</div>
             ${done.length ? `<div class="wk-sec">最近の結果</div><div class="wk-list">${done.map(res).join('')}</div>` : ''}`;
         } else {
           const sent = wkSent;
           const sc = p => { const tw = wkWho(p.key), st = p.st === 'open' ? '承認待ち' : p.st === 'merged' ? '承認されました' : '却下されました';
             return `<div class="wk-prop"><div class="wk-post-h"><b>${esc(tw.name)}さんのページ</b><span>${wkDate(p.t)}</span><span>${st}</span></div>${p.note ? `<div>${esc(p.note)}</div>` : ''}${p.res && p.res.msg ? `<div class="wk-pre">${esc(p.res.msg)}</div>` : ''}${p.st === 'open' ? `<div class="wk-diff">${wkDiffBlock(wkPages[p.key], p, false)}</div>` : ''}<div class="wk-body wk-full" hidden>${wkFullDiff((wkPages[p.key] || {}).body || '', p.body, p.key)}</div>
               <div class="wk-acts"><button class="sub" data-wk="full">全文を見る</button><button class="sub" data-wk="open" data-k="${esc(p.key)}">ページを見る</button>${p.st === 'open' ? `<button class="sub" data-wk="withdraw" data-k="${esc(p.key)}" data-i="${esc(p.id)}">取り下げる</button>` : ''}</div></div>`; };
-          body = `<div class="wk-list">${sent === null || sent === undefined ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : sent.length ? sent.slice(0, 30).map(sc).join('') : '<div class="wk-item wk-empty">送った修正案はありません</div>'}</div>`;
+          body = `<div class="wk-list">${sent === null || sent === undefined ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : sent.length ? sent.slice(0, 30).map(sc).join('') : '<div class="wk-item wk-empty">送った編集案はありません</div>'}</div>`;
         }
         return `${wkBack(key)}<div class="wk-title">${esc(who.name)}</div>${wkTabs(key, 'prop')}${seg}${body}`;
       }
       const loading = wkProps[key] === null;
       return `${wkBack(key)}<div class="wk-title">${esc(who.name)}</div>${wkTabs(key, 'prop')}
-        <div class="wk-sec">自分が送った修正案</div><div class="wk-list">${loading ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">送った修正案はありません</div>'}</div>
+        <div class="wk-sec">自分が送った編集案</div><div class="wk-list">${loading ? '<div class="wk-item wk-empty">読み込んでいます…</div>' : open.length ? open.map(card).join('') : '<div class="wk-item wk-empty">送った編集案はありません</div>'}</div>
         ${done.length ? `<div class="wk-sec">最近の結果</div><div class="wk-list">${done.map(res).join('')}</div>` : ''}`;
     }
     async function wkSubmitProposal(key, body, info, note) {
@@ -2316,7 +2316,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (nt) rec.note = nt;
       try {
         await backend.putProposal(gatherId, key, id, rec);
-        toast('修正案を送りました。本人が承認すると、反映されます', false, 5000);
+        toast('編集案を送りました。本人が承認すると、反映されます', false, 5000);
         await wkLoadProps(key, true);
         wkGo({ mode: 'prop', key });
       } catch (e) { toast('送れませんでした：' + (e.message || e), true); }
@@ -2341,7 +2341,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       const p = wkMyProps[id];
       if (key !== myKey() || !p || p.st !== 'open') return;
       const cur = wkPages[key], outdated = (cur ? cur.rev : 0) !== p.base;
-      if (!confirm(outdated ? 'この修正案を送ったあとに、ページが変わっています。この修正案で変えた項目だけが、いまのページに反映されます（あとから、履歴で戻せます）。承認しますか？' : '承認して、ページに反映しますか？（あとから、履歴で戻せます）')) return;
+      if (!confirm(outdated ? 'この編集案を送ったあとに、ページが変わっています。この編集案で変えた項目だけが、いまのページに反映されます（あとから、履歴で戻せます）。承認しますか？' : '承認して、ページに反映しますか？（あとから、履歴で戻せます）')) return;
       try {
         const r = await wkApplyOne(key, id);
         toast(r === 'ok' ? '承認して、反映しました' : wkApplyMsg[r] || '反映できませんでした', r !== 'ok');
@@ -2379,7 +2379,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
           const both = `<label class="wk-cfopt"><input type="radio" name="wkcf${ci}" value="m"${cf.merged.clean ? ' checked' : ''}><div class="wk-cfb"><div class="wk-cfn">${cf.its.length > 2 ? 'すべて取り込む' : 'どちらも取り込む'}</div><div class="wk-cfs">${cf.merged.clean ? '矛盾なく、重ねられます' : '同じ行を別々に書き換えた案があります。その行は、どちらも残ります'}</div>${wkSecDiffHtml(cf.baseText, cf.merged.text)}</div></label>`;
           return `<div class="wk-cf-h">【${esc(cf.t)}】</div>${opts}${both}`;
         };
-        box.innerHTML = `<div class="wk-cf-card"><div class="wk-cf-t">${n}件の修正案に、同じ項目を変えたものがあります</div><div class="wk-sub">項目ごとに、どれを反映するか選んでください。ほかの項目は、そのまま反映されます。</div>${plan.conflicts.map(sec).join('')}<div class="wk-acts"><button data-cf="ok">この内容で承認</button><button class="sub" data-cf="no">やめる</button></div></div>`;
+        box.innerHTML = `<div class="wk-cf-card"><div class="wk-cf-t">${n}件の編集案に、同じ項目を変えたものがあります</div><div class="wk-sub">項目ごとに、どれを反映するか選んでください。ほかの項目は、そのまま反映されます。</div>${plan.conflicts.map(sec).join('')}<div class="wk-acts"><button data-cf="ok">この内容で承認</button><button class="sub" data-cf="no">やめる</button></div></div>`;
         box.hidden = false;
         const done = v => { box.hidden = true; box.innerHTML = ''; box.onclick = null; resolve(v); };
         box.onclick = e => {
@@ -2401,7 +2401,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       let plan, pick = {};
       try { plan = await wkPlanApprove(key, ids); } catch (e) { toast('調べられませんでした：' + (e.message || e), true); return; }
       if (plan.conflicts.length) { pick = await wkConflictDialog(plan); if (!pick) return; }
-      else if (!confirm(ids.length + '件の修正案を、古い順に、すべて承認します（あとから、履歴で戻せます）。承認しますか？')) return;
+      else if (!confirm(ids.length + '件の編集案を、古い順に、すべて承認します（あとから、履歴で戻せます）。承認しますか？')) return;
       let ok = 0, stop = '';
       try {
         for (const it of plan.items) {
@@ -2431,7 +2431,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       } catch (e) { toast('却下できませんでした：' + (e.message || e), true); }
     }
     async function wkWithdraw(key, id) {
-      if (!confirm('この修正案を取り下げますか？')) return;
+      if (!confirm('この編集案を取り下げますか？')) return;
       try { await backend.delProposal(gatherId, key, id); toast('取り下げました'); if (key !== myKey()) { await wkLoadProps(key, true); if (wkSent) wkSent = wkSent.filter(x => !(x.key === key && x.id === id)); if (wkView.mode === 'prop') wkRender(true); } }
       catch (e) { toast('取り下げられませんでした：' + (e.message || e), true); }
     }
@@ -2537,6 +2537,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
     });
     $('wkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (wkFileKey) wkAddPhoto(wkFileKey, f); });
     async function wkOpenHist(key) {
+      if (key !== myKey()) return;   // 履歴は本人だけ
       wkGo({ mode: 'hist', key, rows: null });
       try {
         const h = await backend.getHist(gatherId, key);
@@ -2573,11 +2574,11 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (wkModeOf(key) === 'approve') { await wkSubmitProposal(key, body, info, ($('wkNote') || {}).value); return; }
       const clash = () => { wkView.draft = body; wkView.draftInfo = info; wkView.base = (wkPages[key] || {}).rev; wkRender(true); };
       if (cur && wkView.base !== undefined && cur.rev !== wkView.base) {   // 開いたあとに、他の人が直していた
-        clash(); toast('書いている間に、他の人が直しました。最新を読み込みました。内容を見比べて、もう一度保存してください', true, 8000);
+        clash(); toast('書いている間に、他の人が編集しました。最新を読み込みました。内容を見比べて、もう一度保存してください', true, 8000);
         return;
       }
       try {
-        if (!(await wkWrite(key, who.name, body, info))) { clash(); toast('同時に他の人が直しました。最新を読み込みました。もう一度保存してください', true, 8000); return; }
+        if (!(await wkWrite(key, who.name, body, info))) { clash(); toast('同時に他の人が編集しました。最新を読み込みました。もう一度保存してください', true, 8000); return; }
         toast('保存しました'); wkGo({ mode: 'page', key });
         if (key === myKey()) wkAnnounce(was);
       } catch (e) { toast('保存できませんでした：' + (e.message || e), true); }
@@ -2587,7 +2588,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (!r) return;
       if (!confirm('第' + r.rev + '版の内容に戻しますか？（いまの内容は、履歴に残ります）')) return;
       try {
-        if (!(await wkWrite(key, wkWho(key).name, r.body, key === myKey() ? wkInfoOf(r) : wkInfoOf(wkPages[key]), r.rev))) { toast('同時に他の人が直しました。もう一度試してください', true); return; }
+        if (!(await wkWrite(key, wkWho(key).name, r.body, key === myKey() ? wkInfoOf(r) : wkInfoOf(wkPages[key]), r.rev))) { toast('同時に他の人が編集しました。もう一度試してください', true); return; }
         toast('戻しました'); wkGo({ mode: 'page', key });
       } catch (e) { toast('戻せませんでした：' + (e.message || e), true); }
     }
