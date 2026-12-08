@@ -2002,6 +2002,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       return { html, toc };
     }
     const wkDate = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+    const wkInfoPreview = pg => WK_INFO.filter(([k]) => k !== 'nick').map(([k, label]) => [label, String(wkInfoOf(pg)[k] || '').trim()]).filter(([, v]) => v).map(([l, v]) => l + '：' + v).join(' ／ ');   // 本文がないときは、基本情報を一覧に出す
     const wkPreview = body => String(body || '').split('\n').map(x => x.trim()).filter(x => x && !/^## /.test(x)).map(x => x.replace(/^[-・] /, '').replace(/\[\[([^\]]*)\]\]/g, '$1')).join(' ／ ');
     const wkInfoOf = pg => (pg && pg.info && typeof pg.info === 'object') ? pg.info : {};
     function wkInfoHtml(info, who) {   // 右上の「基本情報」の枠
@@ -2051,7 +2052,7 @@ const SHOW_SETTINGS = !!VAPID_KEY || !!GEO_ROTA;   // 設定タブを出すか
       if (q) items = items.filter(x => x.name.toLowerCase().includes(q) || JSON.stringify(wkInfoOf(wkPages[x.key])).toLowerCase().includes(q) || String((wkPages[x.key] || {}).body || '').toLowerCase().includes(q));
       items.sort((a, b) => (Number(b.gen) || 0) - (Number(a.gen) || 0) || ja(a.name, b.name));
       const row = (x, sub) => {
-        const pg = wkPages[x.key], nick = wkInfoOf(pg).nick, pre = sub != null ? sub : (pg ? wkPreview(pg.body) : '');
+        const pg = wkPages[x.key], nick = wkInfoOf(pg).nick, pre = sub != null ? sub : (pg ? wkPreview(pg.body) || wkInfoPreview(pg) : '');
         return `<button class="wk-item" data-wk="open" data-k="${esc(x.key)}">${wkAvatars[x.key] && wkAvatars[x.key].img ? `<img class="wk-ava" alt="" src="${esc(wkAvatars[x.key].img)}">` : `<span class="wk-ava">${esc(x.name.slice(0, 1))}</span>`}<span class="wk-main"><span class="wk-name">${esc(x.name)}</span>${nick ? `<span class="wk-gen">（${esc(nick)}）</span>` : ''}${x.gen ? `<span class="wk-gen">${esc(x.gen)}代</span>` : ''}${x.key === me ? '<span class="wk-gen">自分</span>' : ''}<div class="wk-pre${pre ? '' : ' empty'}">${pre ? esc(pre) : 'まだ書かれていません。書いてみませんか？'}</div></span></button>`;
       };
       const recent = (q || wkGen) ? [] : Object.entries(wkPages).filter(([, p]) => p && p.t).sort((a, b) => b[1].t - a[1].t).slice(0, 3).map(([k, p]) => ({ x: wkWho(k), p }));
